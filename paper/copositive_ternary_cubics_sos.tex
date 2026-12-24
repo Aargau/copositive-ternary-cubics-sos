@@ -1,0 +1,698 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\def\UrlBreaks{\do\/\do-\do\_\do\.}
+
+\makeatletter
+\def\paragraph{\@startsection{paragraph}{4}\z@{.5\linespacing\@plus.2\linespacing}{-.5em}{\normalfont\bfseries}}
+\makeatother
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Every Copositive Ternary Cubic Becomes a Sum of Squares Under Even-Power Substitution},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\COP}{\mathrm{COP}}
+\newcommand{\CP}{\mathrm{CP}}
+
+\title[Copositive Ternary Cubics Under Even-Power Substitution]{Every Copositive Ternary Cubic Becomes a Sum of Squares Under Even-Power Substitution}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA (ORCID: 0009-0006-0452-8314)}
+\email{bronder@corabo.com}
+\date{December 23, 2026}
+\subjclass[2020]{Primary 14P99, 90C22; Secondary 11E25, 15B48}
+\keywords{Copositive ternary cubics, sums of squares, even-power substitution, spectrahedral shadows, Bernstein polynomials, rational certificates}
+
+\begin{document}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do\_\do\.}
+
+\begin{abstract}
+Gulati and Zeiss (2026) proved that the cone $\COP_3(\R_+^3)$ of copositive ternary cubic forms is not a spectrahedral shadow by constructing a one-parameter family $F_t \in \COP_3(\R_+^3)$ whose required sum-of-squares (SOS) exponent $k$ under $(X, Y, Z) \mapsto (x^{2k}, y^{2k}, z^{2k})$ diverges as $t \to 0^+$, and asked (Question~5.3) whether a single copositive ternary cubic---analogous to the five-variable Horn quadratic---can fail to become SOS for every $k \ge 1$. We resolve Question~5.3 in the negative: for every $f \in \COP_3(\R_+^3)$ there exists a finite integer $k = k(f) \ge 1$ such that $f(x^{2k}, y^{2k}, z^{2k})$ is a sum of squares of real polynomials.
+
+Along the way, we uncover a missing three-parameter tilted-cusp extreme-ray stratum $\mathfrak{h}_{p, q, t}$ ($p, q \ge 0$, $(p, q) \ne (0, 0)$, $1 + p t > 0$, $1 - q t > 0$, $t \ne 0$) omitted from Ando's extreme-ray classification of $\COP_3(\R_+^3)$, completing the classification and showing $\lim_{t \to 1^-} k_{\min}(\mathfrak{h}_{1, 1, t}) = +\infty$. By contrast, on Ando's untitled cuspidal slice $\mathfrak{h}_{p, q, 0}$ we prove $k_{\min}(\mathfrak{h}_{p, q, 0}) = 2$ uniformly via an exact degree-$9$ Bernstein $5 \times 5$ Sylvester-minor certificate, matching $k_{\min} = 2$ on the corner and Schur acnodal rays $\mathfrak{g}_{0, 0}$, $\mathfrak{f}_{0, 0, 0}$, and $\mathfrak{f}_{1, 1, 1}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $\R_+^d := [0, \infty)^d$ denote the nonnegative orthant, let $\COP_n(\R_+^d)$ denote the cone of homogeneous real degree-$n$ forms $f(X_1, \dots, X_d)$ satisfying $f(v) \ge 0$ for all $v \in \R_+^d$, and let $\Sigma_{d, 2m} \subset \R[x_1, \dots, x_d]_{2m}$ denote the cone of homogeneous degree-$2m$ sums of squares (SOS) of real polynomials. Under the quadratic orthant map $X_i = x_i^2$, Diananda's decomposition \cite{Dia62} and Parrilo's SOS relaxation \cite[\S4.3]{Par00} show that $f(x_1^2, \dots, x_d^2) \in \Sigma_{d, 4}$ characterizes $\COP_2(\R_+^d)$ for $d \le 4$, whereas at $d = 5$ the Horn quadratic form $H \in \COP_2(\R_+^5)$ satisfies $H(x_1^{2k}, \dots, x_5^{2k}) \notin \Sigma_{5, 4k}$ for \emph{every} integer $k \ge 1$ \cite[Example~3.4]{BKT26}. More generally, Bodirsky, Kummer, and Thom \cite[Theorem~3.15 and Remark~3.16]{BKT26} proved that $\COP_n(\R_+^d)$ (equivalently, its dual cone $\CP_n(\R_+^d)$ of completely positive symmetric tensors) is a \emph{spectrahedral shadow}---a linear image of a finite-dimensional spectrahedron---if and only if there exists a uniform integer $k \ge 1$ such that $f(x_1^{2k}, \dots, x_d^{2k}) \in \Sigma_{d, 2nk}$ for all $f \in \COP_n(\R_+^d)$.
+
+In a recent classification of the semidefinite representability of completely positive tensor cones, Gulati and Zeiss \cite[Proposition~A.2]{GZ26} proved that neither $\CP_3(\R_+^3)$ nor $\COP_3(\R_+^3)$ is a spectrahedral shadow. Their argument introduces the one-parameter family
+\begin{equation}
+  \label{eq:GZ-family}
+  F_t(X, Y, Z) \;:=\; X(X - Y - Z)^2 - t(X - Y - Z) Z^2 + t^2 X^3 \;\in\; \COP_3(\R_+^3) \qquad (t > 0),
+\end{equation}
+showing that for each fixed $k \ge 1$, $F_t(x^{2k}, y^{2k}, z^{2k}) \notin \Sigma_{3, 6k}$ once $t > 0$ is sufficiently small depending on $k$, whereas for each fixed $t > 0$ there exists $k = k(t)$ such that $F_t(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$ \cite[Corollary~I.3]{GZ26}. Contrasting this non-uniform family with the single Horn witness at $(d, n) = (5, 2)$, Gulati and Zeiss posed the following question \cite[Question~5.3]{GZ26}:
+\begin{quote}
+\emph{Is there a cubic form $f$ in three variables that is nonnegative on $\R_+^3$ and such that $f(x^{2k}, y^{2k}, z^{2k})$ is not a sum of squares of polynomials for any $k \ge 1$?}
+\end{quote}
+Classical Positivstellens\"atze on the simplex or orthant do not settle this question on boundary extreme rays: P\'olya's theorem \cite{Pol28} multiplies $f$ by $(X + Y + Z)^r$ and Reznick's uniform denominator theorem \cite{Rez95} multiplies $f(x^2, y^2, z^2)$ by $(x^2 + y^2 + z^2)^r$ rather than raising individual variables to higher powers, while Gulati and Zeiss's facewise positivity criterion \cite[Theorem~I.1]{GZ26} requires strict positivity of $f$ on every closed face of its Newton polytope in $(0, \infty)^3$, failing precisely on those extreme rays of $\COP_3(\R_+^3)$ that vanish at interior points of $(0, \infty)^3$ or along open coordinate edges.
+
+\subsection{Main results and reader's guide}
+\label{subsec:results-guide}
+
+For $f \in \COP_3(\R_+^3)$, define its minimal even-power SOS threshold
+\begin{equation}
+  \label{eq:def-kmin}
+  k_{\min}(f) \;:=\; \inf\bigl\{ k \in \Z_{\ge 1} : f(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k} \bigr\} \;\in\; \Z_{\ge 1} \cup \{+\infty\}.
+\end{equation}
+We prove that $k_{\min}(f) < \infty$ for every copositive ternary cubic, complete Ando's extreme-ray classification of $\COP_3(\R_+^3)$ \cite{And21} by identifying a missing three-parameter tilted-cusp stratum $\mathfrak{h}_{p, q, t}$ along which $k_{\min} \to \infty$, and establish $k_{\min}(f) = 2$ uniformly across the untitled cuspidal slice $\mathfrak{h}_{p, q, 0}$ and the corner and Schur acnodal rays.
+
+\begin{theorem}[Negative Resolution of Question~5.3 of Gulati and Zeiss]
+\label{thm:main}
+For every copositive ternary cubic form $f \in \COP_3(\R_+^3)$, there exists a finite integer $k = k(f) \ge 1$ such that
+\begin{equation}
+  \label{eq:main-sos}
+  f(x^{2k}, y^{2k}, z^{2k}) \;\in\; \Sigma_{3, 6k}.
+\end{equation}
+Equivalently, no single cubic form $f \in \COP_3(\R_+^3)$ satisfies $f(x^{2k}, y^{2k}, z^{2k}) \notin \Sigma_{3, 6k}$ for all $k \ge 1$.
+\end{theorem}
+
+Analyzing extreme rays reveals an omission in Ando's classification \cite[Theorems~1.4 and~1.5]{And21}, where dropping a linear coordinate rotation in \cite[Example~2.14(5)]{And21} restricted cuspidal rays at $(0 : 1 : 1)$ to cusp tangent $Y - Z = 0$. For $p, q \ge 0$ with $(p, q) \ne (0, 0)$ and $t \in \R$ satisfying $1 + p t > 0$ and $1 - q t > 0$, write $D := Y - Z$ and define
+\begin{equation}
+  \label{eq:def-hpqt}
+  \mathfrak{h}_{p, q, t}(X, Y, Z) \;:=\; (p + q)^3 Z (D - t X)^2 + (1 + p t)(X - q D)^2\Bigl[2(1 - q t) X + \bigl(p(1 + p t) + p(2 - q t) + q\bigr) D\Bigr].
+\end{equation}
+
+\begin{theorem}[Complete Extreme-Ray Classification and Tilted-Cusp Divergence]
+\label{thm:tilted-class}
+Let $p, q \ge 0$ with $(p, q) \ne (0, 0)$ and $t \in \R$ satisfy $1 + p t > 0$ and $1 - q t > 0$.
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item $\mathfrak{h}_{p, q, t} \in \COP_3(\R_+^3)$ is an irreducible extreme ray whose projective cubic curve in $\mathbb{P}^2(\R)$ has a cusp at $(0 : 1 : 1)$ with cusp tangent $Y - Z = t X$ and boundary tangencies at $(q : 1 : 0)$ and $(p : 0 : 1)$. At $t = 0$, $\mathfrak{h}_{p, q, 0} = \mathfrak{h}_{p, q}$ recovers Ando's untitled cuspidal family (with $+3 p^2 q$ on $Y^2 Z$); for $t \ne 0$, $\mathfrak{h}_{p, q, t}$ is not equivalent under coordinate permutations and positive diagonal scalings $(X, Y, Z) \mapsto (\alpha X, \beta Y, \gamma Z)$ ($\alpha, \beta, \gamma > 0$) to any ray in \cite[Theorem~1.5]{And21}.
+  \item Up to coordinate permutation and positive diagonal scaling, every extreme ray of $\COP_3(\R_+^3)$ belongs to one of four families:
+  \begin{enumerate}[leftmargin=*,nosep,label=\textup{(\roman*)}]
+    \item \emph{Monomial and coordinate-times-square reducible rays:} $X^3$, $X^2 Y$, $X Y Z$, and $X(a X + b Y + c Z)^2$ ($a, b, c \in \R$; Section~\ref{sec:reducible} proves $k_{\min}(f) = 1$ for every nonzero reducible $f \in \COP_3(\R_+^3)$);
+    \item \emph{Three-parameter cuspidal rays} $\mathfrak{h}_{p, q, t}$ ($p, q \ge 0$, $(p, q) \ne (0, 0)$, $1 + p t > 0$, $1 - q t > 0$);
+    \item \emph{Two-parameter acnodal rays} $\mathfrak{g}_{p, q}$ ($p, q \ge 0$, $p + q < 1$), with acnode at $(1 : 1 : 1)$;
+    \item \emph{Three-parameter acnodal rays} $\mathfrak{f}_{p, q, r}$ ($p, q, r \ge 0$, $a_1(p,q), a_1(q,r), a_1(r,p) > 0$, where $a_1(u, v) := u v - u + 1$), with acnode at $(1 : 1 : 1)$.
+  \end{enumerate}
+  \item Along the tilted-cusp family $\mathfrak{h}_{1, 1, t}$ ($0 < t < 1$), $\lim_{t \to 1^-} k_{\min}(\mathfrak{h}_{1, 1, t}) = +\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Uniform $k_{\min} = 2$ on All Untitled Cuspidal, Corner Acnodal, and Schur Extreme Rays]
+\label{thm:cuspidal}
+Every untitled cuspidal extreme ray $\mathfrak{h}_{p, q} := \mathfrak{h}_{p, q, 0}$ ($p, q \ge 0$, $(p, q) \ne (0, 0)$), both corner acnodal extreme rays $\mathfrak{g}_{0, 0}$ and $\mathfrak{f}_{0, 0, 0}$, and Schur's symmetric acnodal extreme ray $\mathfrak{f}_{1, 1, 1}$ satisfy
+\begin{equation}
+  \label{eq:kmin-eq-2}
+  k_{\min}(\mathfrak{h}_{p, q, 0}) \;=\; k_{\min}(\mathfrak{g}_{0, 0}) \;=\; k_{\min}(\mathfrak{f}_{0, 0, 0}) \;=\; k_{\min}(\mathfrak{f}_{1, 1, 1}) \;=\; 2.
+\end{equation}
+That is, $f(x^2, y^2, z^2) \notin \Sigma_{3, 6}$, whereas $f(x^4, y^4, z^4) \in \Sigma_{3, 12}$.
+\end{theorem}
+
+\begin{corollary}[$k = 2$ Spectrahedral Shadow Subcone and Boundary-Degeneration Divergence]
+\label{cor:subcone}
+Let $\Phi_k : \R[X, Y, Z]_3 \to \R[x, y, z]_{6k}$ denote $(\Phi_k f)(x, y, z) := f(x^{2k}, y^{2k}, z^{2k})$, and let $\mathcal{K}_{k \le 2} \subset \COP_3(\R_+^3)$ denote the closed convex cone generated by all reducible copositive ternary cubics together with all coordinate-permutation and positive-diagonal images of $\mathfrak{g}_{0,0}$, $\mathfrak{f}_{0,0,0}$, $\mathfrak{f}_{1,1,1}$, and $\mathfrak{h}_{p, q, 0}$ ($p, q \ge 0$, $(p, q) \ne (0, 0)$). Then:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item $\mathcal{K}_{k \le 2} \subseteq \Phi_2^{-1}(\Sigma_{3, 12}) \subset \COP_3(\R_+^3)$, where $\Phi_2^{-1}(\Sigma_{3, 12})$ is a closed spectrahedral shadow.
+  \item Both the acnodal extreme-ray stratum $\mathcal{E}_{\mathrm{ac}} := \{\mathfrak{g}_{p, q} : p, q \ge 0,\, p + q < 1\} \cup \{\mathfrak{f}_{p, q, r} : p, q, r \ge 0,\, a_1 > 0\}$ and the tilted-cusp stratum $\mathcal{E}_{\mathrm{tilt}} := \{\mathfrak{h}_{p, q, t} : p, q \ge 0,\, (p, q) \ne (0, 0),\, 1 + p t > 0,\, 1 - q t > 0,\, t \ne 0\}$ satisfy $\sup_{f \in \mathcal{E}_{\mathrm{ac}}} k_{\min}(f) = \sup_{f \in \mathcal{E}_{\mathrm{tilt}}} k_{\min}(f) = +\infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Complete extreme-ray classification of $\COP_3(\R_+^3)$ (up to permutation and positive diagonal scaling), real orthant zeros, SOS thresholds $k_{\min}$, and proof mechanisms.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.11\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\toprule
+Extreme-ray / reducible family & Orthant zero locus in $\R_+^3 \setminus \{0\}$ & $k_{\min}(f)$ & Proof and verification method \\
+\midrule
+Monomials and all reducible forms $L \cdot Q \in \COP_3(\R_+^3)$ ($f \ne 0$) & Coordinate axes/faces or line $L = 0$ (e.g.\ $X(aX+bY+cZ)^2$, AM--GM cubic) & $1$ & Single squares or Diananda $d=3$ factorization in $\Sigma_{3,6}$ (Section~\ref{sec:reducible}) \\
+Corner and Schur acnodal $\mathfrak{g}_{0,0}$, $\mathfrak{f}_{0,0,0}$, $\mathfrak{f}_{1,1,1}$ & Acnode $(1,1,1)$ and coordinate vertices or edge midpoints & $2$ & Half-Newton parity / Robinson obstruction at $k=1$; explicit $3$-, $9$-, and $4$-square identities at $k=2$ (Proposition~\ref{prop:corner-acnodal}) \\
+Untitled cuspidal $\mathfrak{h}_{p,q,0}$ ($p, q \ge 0$, $(p,q) \ne (0,0)$) & Cusp $(0,1,1)$ (tangent $Y=Z$) and $(q,1,0)$, $(p,0,1)$ & $2$ (uniform) & Desingularization + degree-$9$ Bernstein $5 \times 5$ Bareiss minors on $[0, 1]$ ($50/50 > 0$, Section~\ref{sec:cuspidal}) \\
+Tilted cuspidal $\mathfrak{h}_{p,q,t}$ ($1+pt > 0$, $1-qt > 0$, $t \ne 0$) & Cusp $(0,1,1)$ (tangent $Y-Z=tX$) and $(q,1,0)$, $(p,0,1)$ & $< \infty$ ($\sup = \infty$) & Explicit $4 \times 4$ quadratic-in-$(A-1)$ cusp Gram lift, $m=16$ gap $1/16$, 3-jet density (Sections~\ref{sec:reducible} and~\ref{sec:acnodal}) \\
+Acnodal $\mathfrak{g}_{p,q}$ ($p, q \ge 0$, $0 < p + q < 1$) & Acnode $(1,1,1)$, $1$--$2$ edge zeros, and vertices ($p q = 0$) & $< \infty$ ($\sup = \infty$) & $m=16$ Young + coprime-IFT Gram lift, Laurent split, syzygy gap $\ge 3/32$ (Sections~\ref{sec:laurent} and~\ref{sec:acnodal}) \\
+Acnodal $\mathfrak{f}_{p,q,r}$ ($a_1 > 0$, $p+q+r > 0$, $(p,q,r) \ne (1,1,1)$) & Acnode $(1,1,1)$, $1$--$3$ edge zeros, and vertices ($p q r = 0$) & $< \infty$ ($\sup = \infty$) & $m=16$ endpoint root-peeled syzygy gap $\ge 1/16$, 3-jet rational-power density (Section~\ref{sec:acnodal}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reader's guide.}
+Table~\ref{tab:overview} summarizes the proof across all extreme-ray families. Sections~\ref{sec:laurent} and~\ref{sec:reducible} are purely algebraic and self-contained by hand: Section~\ref{sec:laurent} proves a general Laurent-matrix SOS criterion (Theorem~\ref{thm:laurent}) converting any positive semidefinite rational-exponent Gram representation $P(A, u^{2m}) = v(u)^\top G(A^{1/M}) v(u)$ on $(0, \infty)$ into a homogeneous three-variable SOS decomposition at $k = M m$, via an elementary real-polynomial matrix square-root factorization over $\R[\tau]$ and top-degree non-cancellation; Section~\ref{sec:reducible} proves Theorem~\ref{thm:tilted-class} (completing Ando's extreme-ray classification and proving $k_{\min}(\mathfrak{h}_{1, 1, t}) \to \infty$ as $t \to 1^-$) and establishes $k_{\min} = 1$ on all reducible cubics and $k_{\min} = 2$ on $\mathfrak{g}_{0,0}$, $\mathfrak{f}_{0,0,0}$, and $\mathfrak{f}_{1,1,1}$. Section~\ref{sec:cuspidal} combines weighted homogeneity with an explicit $45$-integer dyadic Bernstein--Sylvester certificate (printed in Table~\ref{tab:cusp-cert} and verified in \nolinkurl{verify_cop3_even_powers.py}) to prove Theorem~\ref{thm:cuspidal} and Corollary~\ref{cor:subcone}. Section~\ref{sec:acnodal} constructs algebraic Laurent-polynomial endpoint Gram lifts and smooth interior Gram lifts across all seven remaining acnodal and tilted-cusp coordinate charts at $m = 16$---including a closed-form $4 \times 4$ polynomial Gram matrix at tilted boundary cusps---glues them via Laurent splitting across non-empty endpoint dominance intervals $(l_{ij}, h_{ij})$ (certified to satisfy $h_{ij} - l_{ij} \ge 1/16 > 0$ across all $5368$ syzygy pairs), and applies 3-jet rational-power approximation to complete Theorem~\ref{thm:main}. Section~\ref{sec:verification} documents the standalone zero-float verification pipeline and AI contributions.
+
+\section{A Laurent-Matrix Criterion for Even-Power Sums of Squares}
+\label{sec:laurent}
+
+Dehomogenizing a ternary cubic $f(X, Y, Z)$ on one coordinate---say $P(A, B) := f(B, 1, A)$ or $f(B, A, 1)$---and representing $P(A, u^{2m})$ by a Laurent Gram matrix $G(A^{1/M}) \succeq 0$ on $(0, \infty)$ generally introduces both negative fractional powers of $A$ (controlling $A \to 0^+$) and large positive powers of $A$ (controlling $A \to \infty$) whose $A$-degree exceeds $3$. Over $\R$, however, top homogeneous squares cannot cancel: once negative powers of $A$ are cleared by a monomial multiplier and the resulting polynomial matrix over $\R[\tau]$ is factored at $\tau^2$, homogeneous degree bounds and coordinate divisibility follow automatically regardless of $\deg_t \hat{G}$.
+
+\begin{lemma}[Real-Polynomial Matrix Factorization at $\tau^2$]
+\label{lem:poly-factor}
+Let $\hat{G}(t) \in \R[t]^{d \times d}$ be a symmetric polynomial matrix satisfying $\hat{G}(t) \succeq 0$ for all $t \in [0, \infty)$. Then there exists a polynomial matrix $\hat{H}(\tau) \in \R[\tau]^{2d \times d}$ such that
+\begin{equation}
+  \label{eq:Ghat-factor}
+  \hat{G}(\tau^2) \;=\; \hat{H}(\tau)^\top \hat{H}(\tau) \qquad \text{identically in } \R[\tau]^{d \times d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Working over the rational function field $\R(\tau)$, apply symmetric Gaussian elimination ($L D L^\top$ pivoting on nonzero diagonal entries) to $\tilde{G}(\tau) := \hat{G}(\tau^2) \in \R[\tau]^{d \times d}$. Since $\tilde{G}(\tau) \succeq 0$ for every $\tau \in \R$, any zero diagonal entry in a positive semidefinite residual forces its entire row and column to vanish, so elimination terminates cleanly as $\tilde{G}(\tau) = \sum_{r=1}^d \frac{p_r(\tau)}{q_r(\tau)^2} w_r(\tau) w_r(\tau)^\top$ with $w_r(\tau) \in \R[\tau]^d$, $q_r(\tau) \in \R[\tau] \setminus \{0\}$, and $p_r(\tau) \in \R[\tau]$. At every real $\tau$ where $q_r(\tau) \ne 0$ and the elimination pivots are nonzero (a cofinite subset of $\R$), congruence preserves positive semidefiniteness, so $p_r(\tau) \ge 0$ on $\R$ by continuity. Every univariate real polynomial $p_r(\tau) \ge 0$ on $\R$ factors into even-multiplicity real roots and complex-conjugate root pairs, hence writes as $p_r(\tau) = \alpha_r(\tau)^2 + \beta_r(\tau)^2$ in $\R[\tau]$. Clearing denominators via $q(\tau) := \prod_{r=1}^d q_r(\tau) \in \R[\tau] \setminus \{0\}$ produces $F(\tau) \in \R[\tau]^{2d \times d}$ satisfying
+\begin{equation}
+  \label{eq:denom-F}
+  q(\tau)^2\, \hat{G}(\tau^2) \;=\; F(\tau)^\top F(\tau).
+\end{equation}
+
+Rescaling $F$ so $q(\tau)$ is monic, factor $q(\tau)$ over $\R[\tau]$ into linear factors $\tau - a$ and irreducible quadratics $\pi(\tau) = (\tau - a)^2 + b^2$ ($b \ne 0$). We cancel one irreducible factor of $q(\tau)$ at a time while preserving the row count $2d$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item If $(\tau - a) \mid q(\tau)$, evaluating \eqref{eq:denom-F} at $\tau = a$ gives $F(a)^\top F(a) = 0$ over $\R$, so $F(a) = 0$; thus $(\tau - a)$ divides every entry of $F(\tau)$ in $\R[\tau]$, and replacing $F(\tau)$ by $(\tau - a)^{-1} F(\tau)$ cancels $(\tau - a)^2$ from \eqref{eq:denom-F}.
+  \item If $\pi(\tau) = (\tau - a)^2 + b^2$ ($b \ne 0$) divides $q(\tau)$, evaluate \eqref{eq:denom-F} at $\tau_0 := a + i b \in \C$ and let $V := \mathrm{im}_{\C} F(\tau_0) \subseteq \C^{2d}$ ($s := \dim_{\C} V \in \{0, \dots, d\}$). Since $F(\tau_0)^\top F(\tau_0) = 0$, $V$ is totally isotropic for the standard complex bilinear form $x^\top y$. Choose an orthonormal basis $\{w_1, \dots, w_s\}$ of $V$ with respect to the standard Hermitian inner product $\langle x, y \rangle = \bar{x}^\top y$, and write $w_j = \frac{1}{\sqrt{2}}(e_{2j-1} + i e_{2j})$ with $e_{2j-1}, e_{2j} \in \R^{2d}$. Because $w_j^\top w_k = 0$ and $\bar{w}_j^\top w_k = \delta_{jk}$,
+  \[
+    (e_{2j-1} + i e_{2j})^\top (e_{2k-1} + i e_{2k}) \;=\; 0, \qquad
+    (e_{2j-1} - i e_{2j})^\top (e_{2k-1} + i e_{2k}) \;=\; 2 \delta_{jk}.
+  \]
+  Taking real and imaginary parts shows that $\{e_1, e_2, \dots, e_{2s}\} \subset \R^{2d}$ is an orthonormal set in $\R^{2d}$ (in particular $2s \le 2d$), which extends to an orthogonal matrix $Q = [e_1, \dots, e_{2d}] \in O(2d)$. Every column of $Q^\top F(\tau_0)$ lies in $Q^\top V$, so for each $j \in \{1, \dots, s\}$ its $(2j-1, 2j)$ row pair is proportional to $(1, i)^\top$, while rows $2s + 1, \dots, 2d$ of $Q^\top F(\tau_0)$ vanish identically. Setting $\hat{U}_-(\tau) := \begin{pmatrix} \tau - a & -b \\ -b & -(\tau - a) \end{pmatrix}$ and $B(\tau) := \bigoplus_{j=1}^d \hat{U}_-(\tau) \in \R[\tau]^{2d \times 2d}$, one has $\hat{U}_-(\tau)^\top \hat{U}_-(\tau) = \pi(\tau) I_2$ and $\hat{U}_-(\tau_0)(1, i)^\top = (0, 0)^\top$. Thus $B(\tau) Q^\top F(\tau) \in \R[\tau]^{2d \times d}$ vanishes at $\tau_0$ and $\bar{\tau}_0$, so $\pi(\tau)$ divides every entry of $B(\tau) Q^\top F(\tau)$ in $\R[\tau]$. Defining $F'(\tau) := \pi(\tau)^{-1} B(\tau) Q^\top F(\tau) \in \R[\tau]^{2d \times d}$ yields $F'(\tau)^\top F'(\tau) = \pi(\tau)^{-1} F(\tau)^\top F(\tau)$; repeating once more with a fresh $Q' \in O(2d)$ on $F'(\tau)$ cancels $\pi(\tau)^2$ from \eqref{eq:denom-F}.
+\end{itemize}
+Induction on $\deg q$ completes the proof.
+\end{proof}
+
+\begin{theorem}[Laurent-Matrix SOS Criterion]
+\label{thm:laurent}
+Let $f(X, Y, Z) \in \R[X, Y, Z]_3 \setminus \{0\}$ be a nonzero ternary cubic form, and let $P(A, B) := f(\sigma(B, 1, A))$ be its dehomogenization in a permutation $\sigma$ of $(X, Y, Z)$ with $P \not\equiv 0$. Suppose there exist integers $m \ge 1$, $M \ge 1$, and $N_0 \ge 0$, together with a symmetric Laurent-polynomial matrix $G(t) \in \R[t, t^{-1}]^{(n+1) \times (n+1)}$ ($n := m \cdot \deg_B P$) in $t = A^{1/M}$ whose entries have Laurent exponents bounded below by $-2 N_0 M$, such that:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\roman*)}]
+  \item $P(A, u^{2m}) = v(u)^\top G(A^{1/M}) v(u)$ in $\R[A^{1/M}, A^{-1/M}, u]$, with $v(u) := (1, u, \dots, u^n)^\top$; and
+  \item $G(t) \succeq 0$ for every $t \in (0, \infty)$.
+\end{enumerate}
+Then at $k := M m \ge 1$, one has $f(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$.
+\end{theorem}
+
+\begin{proof}
+Relabeling $(x, y, z)$ by $\sigma^{-1}$, assume $P(A, B) = f(B, 1, A)$, so $f(X, Y, Z) = Y^3 P(Z/Y, X/Y)$. Set $\hat{G}(t) := t^{2 N_0 M} G(t) \in \R[t]^{(n+1) \times (n+1)}$; by~(ii) and continuity at $t = 0$, $\hat{G}(t) \succeq 0$ for all $t \in [0, \infty)$. By Lemma~\ref{lem:poly-factor}, $\hat{G}(\tau^2) = \hat{H}(\tau)^\top \hat{H}(\tau)$ for some $\hat{H}(\tau) \in \R[\tau]^{2(n+1) \times (n+1)}$.
+
+Set $k = M m$, $\tau = z^m$ (so $\tau^2 = z^{2m}$ and $A = \tau^{2M} = z^{2k}$), and $u = x^M$ (so $B = u^{2m} = x^{2k}$). By~(i),
+\begin{equation}
+  \label{eq:dehom-laurent-id}
+  z^{4 N_0 k}\, P(z^{2k}, x^{2k}) \;=\; v(x^M)^\top \hat{G}(z^{2m}) v(x^M) \;=\; \sum_{j=1}^{2(n+1)} \hat{h}_j(x, z)^2,
+\end{equation}
+where $\hat{h}_j(x, z) := \bigl(\hat{H}(z^m) v(x^M)\bigr)_j \in \R[x, z]$. Every monomial $A^r B^s$ in $P(A, B)$ satisfies $r + s \le 3$, so the left-hand side of \eqref{eq:dehom-laurent-id} has total degree in $(x, z)$ at most $(6 + 4 N_0) k$. Let $D_{\max} := \max_j \deg_{(x, z)} \hat{h}_j$, and let $\hat{h}_{j, \mathrm{top}}$ denote the degree-$D_{\max}$ homogeneous part of $\hat{h}_j$. If $D_{\max} > (3 + 2 N_0) k$, then the degree-$2 D_{\max}$ homogeneous component of \eqref{eq:dehom-laurent-id} gives $\sum_j \hat{h}_{j, \mathrm{top}}(x, z)^2 = 0$ over $\R$, forcing every $\hat{h}_{j, \mathrm{top}} = 0$ and contradicting the choice of $D_{\max}$. Thus $\deg_{(x, z)} \hat{h}_j \le (3 + 2 N_0) k$ for all $j$.
+
+Homogenizing via $H_j(x, y, z) := y^{(3 + 2 N_0) k} \hat{h}_j(x/y, z/y) \in \R[x, y, z]_{(3 + 2 N_0) k}$ turns \eqref{eq:dehom-laurent-id} into
+\begin{equation}
+  \label{eq:hom-laurent-id}
+  z^{4 N_0 k}\, f(x^{2k}, y^{2k}, z^{2k}) \;=\; \sum_{j=1}^{2(n+1)} H_j(x, y, z)^2
+\end{equation}
+in $\R[x, y, z]$. If $N_0 > 0$, setting $z = 0$ in \eqref{eq:hom-laurent-id} gives $\sum_j H_j(x, y, 0)^2 = 0$ in $\R[x, y]$, so $z \mid H_j$ for every $j$ and we divide each $H_j$ by $z$, canceling $z^2$ from \eqref{eq:hom-laurent-id}. Repeating $2 N_0 k$ times yields $\tilde{H}_j := z^{-2 N_0 k} H_j \in \R[x, y, z]_{3k}$ with $f(x^{2k}, y^{2k}, z^{2k}) = \sum_j \tilde{H}_j(x, y, z)^2 \in \Sigma_{3, 6k}$.
+\end{proof}
+
+\section{Complete Extreme-Ray Classification, Tilted Cusps, and Exact \texorpdfstring{$k_{\min} \in \{1, 2\}$}{k\_min in \{1, 2\}} on Reducible and Corner Rays}
+\label{sec:reducible}
+
+Since $0 \in \Sigma_{3, 6}$, assume $f \in \COP_3(\R_+^3) \setminus \{0\}$. Because $\COP_3(\R_+^3) \subset \R[X, Y, Z]_3 \cong \R^{10}$ is a closed pointed convex cone (hence admits the compact convex base $\{g \in \COP_3(\R_+^3) : \int_{\Delta_2} g = 1\}$), Minkowski's extreme-point theorem and Carath\'eodory's theorem express $f$ as a finite sum $f = \sum_{i=1}^r f_i$ ($r \le 10$) of extreme-ray forms. If $f_i(x^{2 k_i}, y^{2 k_i}, z^{2 k_i}) \in \Sigma_{3, 6 k_i}$ for each $i$, then setting $k := \mathrm{lcm}(k_1, \dots, k_r)$ and substituting $(x, y, z) \mapsto (x^{k/k_i}, y^{k/k_i}, z^{k/k_i})$ in the $i$-th SOS representation proves $f(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$ \cite[\S5]{GZ26}. Permuting $(X, Y, Z)$ and positive diagonal scaling $(X, Y, Z) \mapsto (\alpha X, \beta Y, \gamma Z)$ ($\alpha, \beta, \gamma > 0$) likewise preserve $k_{\min}$.
+
+Following Ando \cite[Theorem~1.5]{And21}, put $a_1(u, v) := u v - u + 1$ and $a_2(u, v, w) := u^2 v w - u^2 w + u v w - u v + 2 u w + u - w + 1$, define
+\begin{align}
+  c_1(u, v, w) &\;:=\; v^2\, a_1(u, v)\, a_1(w, u)\, a_2(u, v, w), \label{eq:ando-c1}\\
+  c_2(u, v, w) &\;:=\; -a_1(u, v)\bigl(2 u^3 v^3 w^3 - 2 u^3 v^2 w^3 + 6 u^2 v^2 w^3 - 2 u v^3 w^3 + 3 u v^3 w^2 - 6 u v^2 w^3 \nonumber\\
+               &\qquad\qquad + 3 u v^2 w^2 + 2 v^2 w^3 - u v^3 - 3 v^2 w^2 + 3 u v^2 - 3 u v + v^2 + u - 1\bigr), \label{eq:ando-c2}\\
+  c_3(u, v, w) &\;:=\; w\, a_1(u, v)\bigl(u^3 v^3 w^3 - u^3 v^2 w^3 + 3 u^2 v^2 w^3 - u v^3 w^3 - 3 u v^2 w^3 + 3 u v^3 w \nonumber\\
+               &\qquad\qquad + v^2 w^3 - 2 u v^3 - 3 u v^2 w + 6 u v^2 - 3 v^2 w - 6 u v + 2 v^2 + 2 u - 2\bigr), \label{eq:ando-c3}
+\end{align}
+and $c_4(p, q, r) := -\sum_{\mathrm{cyc}} (c_1 + c_2 + c_3)(p, q, r)$ so that $\mathfrak{f}_{p, q, r}(1, 1, 1) = 0$. The two acnodal families and the $t = 0$ untitled cuspidal slice are
+\begin{align}
+  \mathfrak{f}_{p, q, r}(X, Y, Z) &\;:=\; c_1(p,q,r) X^3 + c_1(q,r,p) Y^3 + c_1(r,p,q) Z^3 + c_2(p,q,r) X^2 Y \nonumber\\
+  &\quad + c_3(p,q,r) X Y^2 + c_2(q,r,p) Y^2 Z + c_3(q,r,p) Y Z^2 \nonumber\\
+  &\quad + c_2(r,p,q) Z^2 X + c_3(r,p,q) Z X^2 + c_4(p,q,r) X Y Z, \label{eq:def-fpqr}\\[3pt]
+  \mathfrak{g}_{p, q}(X, Y, Z) &\;:=\; Z^3 + q^2 X^2 Z + p^2 Y^2 Z - 2 q X Z^2 - 2 p Y Z^2 \nonumber\\
+  &\quad + (1 - p + q)(1 - p - q) X^2 Y + (1 + p - q)(1 - p - q) X Y^2 \nonumber\\
+  &\quad - (p^2 + q^2 - 4 p - 4 q + 3) X Y Z, \label{eq:def-gpq}\\[3pt]
+  \mathfrak{h}_{p, q}(X, Y, Z) &\;:=\; 2 X^3 + 3(p - q) X^2 Y - 6 p q X Y^2 + q^2(3 p + q) Y^3 \nonumber\\
+  &\quad + 3(q - p) X^2 Z - 6 p q X Z^2 + (p^3 + 3 p^2 q - 6 p q^2 - 2 q^3) Y^2 Z \nonumber\\
+  &\quad + (-2 p^3 - 6 p^2 q + 3 p q^2 + q^3) Y Z^2 + p^2(p + 3 q) Z^3 + 12 p q X Y Z. \label{eq:def-hpq}
+\end{align}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tilted-class}]
+For~(a), direct polynomial expansion in $\Q[p, q, t, X, Y, Z]$ (verified symbolically in \nolinkurl{verify_cop3_even_powers.py}) shows that $\mathfrak{h}_{p, q, t}$ in \eqref{eq:def-hpqt} satisfies the dual half-space identity
+\begin{equation}
+  \label{eq:hpqt-dual}
+  \mathfrak{h}_{p, q, t}(X, Y, Z) \;=\; (p + q)^3 Y (D - t X)^2 + (1 - q t)(X + p D)^2\Bigl[2(1 + p t) X - \bigl(q(1 - q t) + q(2 + p t) + p\bigr) D\Bigr],
+\end{equation}
+where $D = Y - Z$. When $p, q \ge 0$, $(p, q) \ne (0, 0)$, $1 + p t > 0$, and $1 - q t > 0$, both $p(1 + p t) + p(2 - q t) + q > 0$ and $q(1 - q t) + q(2 + p t) + p > 0$; thus \eqref{eq:def-hpqt} is manifestly $\ge 0$ whenever $Y \ge Z$ ($D \ge 0$) and \eqref{eq:hpqt-dual} is manifestly $\ge 0$ whenever $Y \le Z$ ($D \le 0$), proving $\mathfrak{h}_{p, q, t} \in \COP_3(\R_+^3)$ and $\mathfrak{h}_{p, q, t}(X, Y, Z) = \mathfrak{h}_{q, p, -t}(X, Z, Y)$. Setting $t = 0$ in \eqref{eq:def-hpqt} yields $\mathfrak{h}_{p, q, 0} = \mathfrak{h}_{p, q}$ in \eqref{eq:def-hpq} (correcting the $+36 p^2 q$ misprint in \cite[Theorem~1.4 and Lemma~3.12]{And21}: with fixed cusp tangent $D = 0$, $a X^3 + b X^2 D + c X D^2 + D^2(d Y + e Z)$ vanishing to order~$2$ at $(q:1:0)$ and $(p:0:1)$ has $b = \frac{3}{2} a(p - q)$, $c = -3 a p q$, $d = \frac{a}{2} q^2(3 p + q)$, $e = \frac{a}{2} p^2(p + 3 q)$, giving \eqref{eq:def-hpq} at $a = 2$). Near $P = (0 : 1 : 1)$ ($Y = 1 + u, Z = 1$), $\mathfrak{h}_{p, q, t}(X, 1 + u, 1) = (p + q)^3(u - t X)^2 + O(\|(X, u)\|^3)$, while along the tangent ray $u = t X$ one has $\mathfrak{h}_{p, q, t}(X, 1 + t X, 1) = (1 + p t)^2(1 - q t)^2(2 + p t - q t) X^3 \ne 0$, so $P$ is a genuine cusp (and $\mathfrak{h}_{p, q, t}$ is irreducible, as a reducible cubic with a singular point splits into a line and a tangent conic or three concurrent lines, contradicting $u = t X$ non-vanishing). When $t \ne 0$, the cusp tangent $Y - Z - t X = 0$ contains none of the three coordinate vertices $(1:0:0), (0:1:0), (0:0:1)$, a projective property invariant under coordinate permutations and positive diagonal scalings, whereas every $\mathfrak{h}_{p', q', 0}$ has cusp tangent containing a coordinate vertex (for instance, $\frac{9}{8}\mathfrak{h}_{1, 1, 1/3} = 2 X^3 + 2 X^2 Y - X^2 Z - 10 X Y^2 + 14 X Y Z - 4 X Z^2 + 6 Y^3 - 9 Y^2 Z + 3 Z^3 \in \COP_3(\R_+^3)$ is omitted by \cite[Theorem~1.5]{And21}).
+
+For extremality and~(b), Ando's reducible classification \cite[Proposition~3.3]{And21}, singular-point localization \cite[Lemmas~3.5--3.11]{And21} (every irreducible $f \in \mathrm{Ext}(\COP_3(\R_+^3))$ has either an interior acnode in $(0, \infty)^3$ or a boundary cusp on an open edge, say $P = (0 : 1 : 1)$), and acnodal classification \cite[\S\S3.4--3.6]{And21} (noting item~(2) of \cite[Theorem~1.5]{And21} reduces to item~(1) via $(p', q', r') = (p, r, q)$ and $Y \leftrightarrow Z$) do not invoke \cite[Example~2.14(5)]{And21}. At a boundary cusp $P = (0 : 1 : 1)$ of $f \in \COP_3(\R_+^3)$ with cusp tangent $D - t X = 0$ ($t \in \R$), every copositive summand $g$ in $f = g + h$ ($g, h \in \COP_3(\R_+^3)$) vanishes to order $\ge 2$ at $P$ with $0 \preceq \nabla^2 g(P) \preceq \nabla^2 f(P)$, forcing $g$ into the $5$-dimensional space $H_P^{(t)} := \{\mu(Y + Z)(D - t X)^2 + a_0 X^3 + a_1 X^2 D + a_2 X D^2 + a_3 D^3\}$. Repeating the four boundary-zero cases of \cite[Proposition~3.13]{And21} on $H_P^{(t)}$ completes the classification:
+\begin{itemize}[leftmargin=*,nosep]
+  \item If $f$ has boundary tangencies at $(p : 0 : 1)$ and $(q : 1 : 0)$ ($p, q \ge 0$, $(p, q) \ne (0, 0)$, interpreted as $I_{P_z}(f, Y) \ge 2$ when $p = 0$ and $I_{P_y}(f, Z) \ge 2$ when $q = 0$), solving the four independent linear conditions on $H_P^{(t)}$ uniquely yields $\R \cdot \mathfrak{h}_{p, q, t}$ (with $a_0$ and $\mu$ having the same sign if and only if $(1 + p t)(1 - q t) > 0$; at $1 + p t = 0$ or $1 - q t = 0$, $\mathfrak{h}_{p, q, t}$ degenerates to a reducible ray), proving $\mathfrak{h}_{p, q, t}$ is extreme.
+  \item In Cases~(2) and~(4) of \cite[Proposition~3.13]{And21} (no $Z = 0$ zero and $f(0, 1, 0) > 0$), the reducible test form $G_t(X, Y, Z) := Y(D - t X)^2 \in \COP_3(\R_+^3) \cap H_P^{(t)}$ vanishes identically on $Y = 0$ (hence satisfies $G_t = \partial_X G_t = 0$ on $Y = 0$ and $G_t = \partial_Z G_t = \partial_{ZZ} G_t = 0$ at $(1:0:0)$), forcing $G_t \in \R_+ \cdot f$ and contradicting irreducibility.
+  \item In Case~(3) ($f(p, 0, 1) = \partial_X f(p, 0, 1) = 0$ and simple zero $f(0, 1, 0) = 0$), the $2$-dimensional subspace $H_1 \subset H_P^{(t)}$ has $\COP_3(\R_+^3) \cap H_1 = \R_+ \cdot \mathfrak{h}_{p, 0, t} + \R_+ \cdot X(X + p D)^2$, reducing irreducible $f$ to $\mathfrak{h}_{p, 0, t}$.
+\end{itemize}
+
+For~(c), fix $k \ge 1$, put $m := 2k$ and $\varepsilon := 1 - t \in (0, 1)$, and suppose $\mathfrak{h}_{1, 1, 1 - \varepsilon}(x^m, y^m, z^m) = \sum_{j=1}^N h_j(x, y, z)^2$ ($N \le \dim \R[x, y, z]_{3k}$). Along the real arc $\Gamma := \{(1, (1 + z^m)^{1/m}, z) : z \in [0, 1]\}$, \eqref{eq:def-hpqt} gives $\mathfrak{h}_{1, 1, 1 - \varepsilon}(1, 1 + z^m, z^m) = 8 \varepsilon^2 z^m$, so $\sup_{\Gamma} |h_j| \le 2\sqrt{2}\,\varepsilon$. Because $y^m - 1 - z^m \in \C[y, z]$ is irreducible (by Eisenstein's criterion at any root $\zeta \in \C$ of $1 + z^m = 0$), $\Gamma$ is Zariski-dense in the curve $\{y^m = 1 + z^m\} \subset \C^2$, so finite-dimensional norm equivalence on $\R[y, z]_{\le 3k} / (y^m - 1 - z^m)$ yields $|h_j(1, 0, \zeta)| = O_k(\varepsilon)$ at $(1, 0, \zeta)$ ($\zeta := e^{i \pi / m}$, $\zeta^m = -1$). Meanwhile, on $y = 0$, $\int_0^1 h_j(1, 0, z)^2\,dz \le \int_0^1 \mathfrak{h}_{1, 1, 1-\varepsilon}(1, 0, z^m)\,dz = O(\varepsilon)$, so norm equivalence on $\C[z]_{\le 3k}$ gives $|\partial_z h_j(1, 0, \zeta)| = O_k(\varepsilon^{1/2})$. Differentiating $\sum_{j=1}^N h_j(1, 0, z)^2 = \mathfrak{h}_{1, 1, 1-\varepsilon}(1, 0, z^m)$ at $z = \zeta$ gives $|2 \sum_{j=1}^N h_j(1, 0, \zeta)\partial_z h_j(1, 0, \zeta)| = O_k(\varepsilon^{3/2})$, whereas the exact derivative of $\mathfrak{h}_{1, 1, 1-\varepsilon}(1, 0, z^m) = 2\varepsilon(1 - z^m)^2((2 - \varepsilon) + 2 z^m)$ at $z = \zeta$ has modulus $8 m \varepsilon(2 + \varepsilon) \ge 16 m \varepsilon$, a contradiction as $\varepsilon \to 0^+$.
+\end{proof}
+
+\paragraph{All reducible copositive ternary cubics ($k_{\min} = 1$).}
+Let $f = L \cdot Q \in \COP_3(\R_+^3) \setminus \{0\}$ be any reducible copositive cubic with $\deg L = 1$ and $\deg Q = 2$, normalized so that $L \not\le 0$ on $(0, \infty)^3$. If $L$ changes sign on $(0, \infty)^3$, irreducibility of $L$ and $L Q \ge 0$ on $(0, \infty)^3$ force $L \mid Q$, so $f = (\alpha X + \beta Y + \gamma Z) L(X, Y, Z)^2$ with $\alpha, \beta, \gamma \ge 0$ (including Ando's coordinate-times-square extreme rays $X(a X + b Y + c Z)^2$ \cite[Proposition~3.3]{And21}); then $f(x^2, y^2, z^2) = (\alpha x^2 + \beta y^2 + \gamma z^2) L(x^2, y^2, z^2)^2 \in \Sigma_{3, 6}$ is a sum of at most three squares (one square when two of $\alpha, \beta, \gamma$ vanish). Otherwise $L \ge 0$ on $\R_+^3$ (so $L(X, Y, Z) = \alpha X + \beta Y + \gamma Z$ with $\alpha, \beta, \gamma \ge 0$ not all zero) and $Q \in \COP_2(\R_+^3)$; by Diananda's $d = 3$ theorem \cite{Dia62}, $Q(x^2, y^2, z^2) \in \Sigma_{3, 4}$, so $f(x^2, y^2, z^2) = (\alpha x^2 + \beta y^2 + \gamma z^2) Q(x^2, y^2, z^2) \in \Sigma_{3, 6}$. For example, the reducible AM--GM cubic $M(X, Y, Z) := X^3 + Y^3 + Z^3 - 3 X Y Z = (X + Y + Z)(X^2 + Y^2 + Z^2 - X Y - Y Z - Z X)$ satisfies the $9$-square $k = 1$ identity
+\begin{equation}
+  \label{eq:motzkin-k1}
+  M(x^2, y^2, z^2) \;=\; \frac{1}{2}(x^2 + y^2 + z^2)\bigl((x^2 - y^2)^2 + (y^2 - z^2)^2 + (z^2 - x^2)^2\bigr) \;\in\; \Sigma_{3, 6}.
+\end{equation}
+
+\begin{proposition}[Corner and Schur Acnodal Rays]
+\label{prop:corner-acnodal}
+For $\mathfrak{g}_{0, 0}(X, Y, Z) = Z^3 + X^2 Y + X Y^2 - 3 X Y Z$, $\mathfrak{f}_{0, 0, 0}(X, Y, Z) = X^2 Y + Y^2 Z + Z^2 X - 3 X Y Z$, and $\mathfrak{f}_{1, 1, 1}(X, Y, Z) = 3\,S(X, Y, Z)$ where $S(X, Y, Z) := X^3 + Y^3 + Z^3 - X^2 Y - X Y^2 - Y^2 Z - Y Z^2 - Z^2 X - Z X^2 + 3 X Y Z$ is Schur's cubic, one has $k_{\min}(\mathfrak{g}_{0, 0}) = k_{\min}(\mathfrak{f}_{0, 0, 0}) = k_{\min}(\mathfrak{f}_{1, 1, 1}) = 2$.
+\end{proposition}
+
+\begin{proof}
+At $k = 1$, $\mathfrak{g}_{0, 0}(x^2, y^2, z^2) = z^6 + x^4 y^2 + x^2 y^4 - 3 x^2 y^2 z^2$ (Motzkin's sextic \cite{Mot67}) has half-Newton triangle $\mathrm{conv}\{(0,0,3), (2,1,0), (1,2,0)\}$, whose integer lattice points are strictly $(0,0,3)$, $(2,1,0)$, $(1,2,0)$, and $(1,1,1)$. Likewise, $\mathfrak{f}_{0, 0, 0}(x^2, y^2, z^2) = x^4 y^2 + y^4 z^2 + z^4 x^2 - 3 x^2 y^2 z^2$ has half-Newton triangle $\mathrm{conv}\{(2,1,0), (0,2,1), (1,0,2)\}$, whose integer lattice points are strictly $(2,1,0)$, $(0,2,1)$, $(1,0,2)$, and $(1,1,1)$. In both cases, the four lattice points lie in four distinct exponent-parity classes in $(\Z/2\Z)^3$: $(0,0,1), (0,1,0), (1,0,0), (1,1,1)$. Because any SOS decomposition $F = \sum_j h_j^2$ restricts $\mathrm{supp}(h_j)$ to the half-Newton polytope and splits orthogonally across $(\Z/2\Z)^3$ parity blocks when $F$ is even in each variable, every parity block is at most one-dimensional, forcing $[x^2 y^2 z^2] F \ge 0$ and contradicting $-3 < 0$.
+
+At $k = 2$, direct polynomial expansion verifies the $3$-square and $9$-square identities
+\begin{align}
+  \mathfrak{g}_{0, 0}(x^4, y^4, z^4) &\;=\; (z^6 - x^2 y^2 z^2)^2 + (x^4 y^2 - x^2 y^4)^2 + 2(x y z^4 - x^3 y^3)^2 \;\in\; \Sigma_{3, 12}, \label{eq:g00-k2}\\[3pt]
+  \mathfrak{f}_{0, 0, 0}(x^4, y^4, z^4) &\;=\; \frac{1}{3} \sum_{0 \le i < j \le 3} (v_i - v_j)^2 \nonumber\\
+  &\quad + \frac{2}{3}\Bigl[\bigl(x^2 y z(y^2 - z^2)\bigr)^2 + \bigl(x y^2 z(z^2 - x^2)\bigr)^2 + \bigl(x y z^2(x^2 - y^2)\bigr)^2\Bigr] \;\in\; \Sigma_{3, 12}, \label{eq:f000-k2}
+\end{align}
+where $(v_0, v_1, v_2, v_3) := (x^4 y^2,\, y^4 z^2,\, z^4 x^2,\, x^2 y^2 z^2)$. Finally, $\mathfrak{f}_{1, 1, 1}(x^2, y^2, z^2) = 3\,S(x^2, y^2, z^2) \notin \Sigma_{3, 6}$ is three times Robinson's non-SOS ternary sextic \cite{Rob73}, while at $k = 2$ direct expansion verifies the $4$-square identity
+\begin{equation}
+  \label{eq:f111-k2}
+  \mathfrak{f}_{1, 1, 1}(x^4, y^4, z^4) \;=\; 3\,S(x^2, y^2, z^2)^2 + 6 \sum_{\mathrm{cyc}} \bigl(x y (x^2 - y^2)(x^2 + y^2 - z^2)\bigr)^2 \;\in\; \Sigma_{3, 12}.
+\end{equation}
+\end{proof}
+
+\section{Uniform \texorpdfstring{$k_{\min}(\mathfrak{h}_{p, q, 0}) = 2$}{k\_min(h\_\{p,q,0\}) = 2} Across All Untitled Cuspidal Extreme Rays}
+\label{sec:cuspidal}
+
+We next prove Theorem~\ref{thm:cuspidal} across $\mathfrak{h}_{p, q} = \mathfrak{h}_{p, q, 0}$ for all $\{(p, q) : p, q \ge 0,\, (p, q) \ne (0, 0)\}$ and deduce Corollary~\ref{cor:subcone}.
+
+\begin{lemma}[Scale-Swap Reduction and $k = 1$ Impossibility]
+\label{lem:cusp-reduce}
+For all $p, q \ge 0$ with $(p, q) \ne (0, 0)$:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item $\mathfrak{h}_{p, q}(X, Y, Z) = \mathfrak{h}_{q, p}(X, Z, Y)$ and $\mathfrak{h}_{p, p t}(p X, Y, Z) = p^3 \mathfrak{h}_{1, t}(X, Y, Z)$ ($p > 0$, $t \ge 0$). Consequently, for every $k \ge 1$, $\mathfrak{h}_{p, q}(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$ holds for all $p, q \ge 0$ with $(p, q) \ne (0, 0)$ if and only if $\mathfrak{h}_{1, s^2}(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$ holds for all $s \in [0, 1]$.
+  \item For every $s \in [0, 1]$, $\mathfrak{h}_{1, s^2}(x^2, y^2, z^2) \notin \Sigma_{3, 6}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows from \eqref{eq:def-hpq}: swapping $(p \leftrightarrow q, Y \leftrightarrow Z)$ leaves $\mathfrak{h}_{p, q}$ invariant, and assigning weights $(\mathrm{wt}(p), \mathrm{wt}(q), \mathrm{wt}(X), \mathrm{wt}(Y), \mathrm{wt}(Z)) = (1, 1, 1, 0, 0)$ makes $\mathfrak{h}_{p, q}$ weighted-homogeneous of degree $3$. If $0 \le q \le p$ ($p > 0$), set $s := \sqrt{q/p} \in [0, 1]$ and rescale $x \mapsto p^{1/(2k)} x$; if $q > p$, first swap $Y \leftrightarrow Z$.
+
+For~(b) (cf.\ \cite[Theorem~1.7]{And21}), suppose $\mathfrak{h}_{1, s^2}(x^2, y^2, z^2) = \sum_j h_j(x, y, z)^2$ with $h_j \in \R[x, y, z]_3$. Along $y = \pm z$, \eqref{eq:def-hpq} gives $\mathfrak{h}_{1, s^2}(x^2, z^2, z^2) = 2 x^6$, so $\sum_j h_j(x, \pm z, z)^2 = 2 x^6$, forcing $h_j(x, \pm z, z) = \alpha_j x^3$ ($\alpha_j \in \R$) and hence $h_j(x, y, z) = \alpha_j x^3 + (y^2 - z^2)(a_j x + b_j y + c_j z)$. Matching $[x^2 y^4]$ and $[x^4 y^2]$ in $\sum_j h_j^2 = \mathfrak{h}_{1, s^2}(x^2, y^2, z^2)$ yields $\sum_j a_j^2 = -6 s^2$ and $2 \sum_j \alpha_j a_j = 3(1 - s^2)$, which is impossible for $s > 0$ ($\sum_j a_j^2 < 0$) and for $s = 0$ ($a_j = 0 \implies 0 = 3$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cuspidal} and Corollary~\ref{cor:subcone}]
+By Proposition~\ref{prop:corner-acnodal} and Lemma~\ref{lem:cusp-reduce}, it suffices to certify $\mathfrak{h}_{1, s^2}(x^4, y^4, z^4) \in \Sigma_{3, 12}$ for every $s \in [0, 1]$. Set $K(x, y, z; s) := (y^2 - z^2)(x^2 - s y^2 - z^2)$, define the three odd-parity degree-$6$ forms $P_{011} := y z K$, $P_{101} := x z K$, $P_{110} := x y K$, and define the five even-parity degree-$6$ basis forms $v(x, y, z; s) = (v_0, v_1, v_2, v_3, v_4)^\top$ by
+\begin{align}
+  v_0 &\;:=\; x^6 + (y^2 - z^2)\bigl(-s x^4 + (1 + s) z^4\bigr), &
+  v_1 &\;:=\; (y^2 - z^2)(x^4 - s x^2 y^2 - z^4), \nonumber\\
+  v_2 &\;:=\; (y^2 - z^2)(x^2 y^2 - s y^4), \qquad
+  v_3 \;:=\; (y^2 - z^2)(x^2 z^2 - z^4), &
+  v_4 &\;:=\; (y^2 - z^2) y^2 z^2. \label{eq:cusp-even-basis}
+\end{align}
+Both the cusp jet along $y = \pm z$ and the boundary double zeros $(x^2 - s y^2)$ on $z = 0$ and $(x^2 - z^2)$ on $y = 0$ are built into $(v, P_{011}, P_{101}, P_{110})$. Solving the $13$ linear monomial-matching equations in \eqref{eq:cusp-G2-raw} for $2(s + 1)\,\mathfrak{h}_{1, s^2}(x^4, y^4, z^4)$ expresses the $15$ symmetric entries of $G_2(s) \in \Q[s]^{5 \times 5}$ uniquely in terms of five free univariate polynomials $W(s), g_{34}(s), c_{011}(s), c_{101}(s), c_{110}(s) \in \Q[s]$ (normalized by $0$-indexed entries $[G_2(s)]_{0, 2} = W(s) - (-1 - 2 s - s^2 + 2 s^3 + s^4)$ and $[G_2(s)]_{3, 4} = 2(s + 1) g_{34}(s)$), yielding
+\begin{equation}
+  \label{eq:cusp-G2-raw}
+  2(s + 1)\,\mathfrak{h}_{1, s^2}(x^4, y^4, z^4)
+  \;=\; v^\top G_2(s)\, v + 2(s + 1)\bigl(c_{011}(s) P_{011}^2 + c_{101}(s) P_{101}^2 + c_{110}(s) P_{110}^2\bigr).
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{Exact integer numerators $2048 \cdot p_d$ of the degree-$8$ dyadic certificate polynomials $p(s) = \sum_{d=0}^8 p_d s^d \in \frac{1}{2048}\Z[s]$ in \eqref{eq:cusp-G2-raw}--\eqref{eq:cusp-desing-id} (with $c_{110}(s) = s\,\hat{c}_{110}(s)$).}
+\label{tab:cusp-cert}
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$ & $2048\,W_d$ & $2048\,(g_{34})_d$ & $2048\,(c_{011})_d$ & $2048\,(c_{101})_d$ & $2048\,(\hat{c}_{110})_d$ \\
+\midrule
+$0$ & $-2048$ & $4456$ & $4456$ & $3714$ & $10936$ \\
+$1$ & $5672$ & $-19690$ & $-11114$ & $-1356$ & $-20226$ \\
+$2$ & $-1636$ & $33103$ & $26994$ & $97186$ & $62498$ \\
+$3$ & $56472$ & $-83296$ & $20542$ & $-207170$ & $-33972$ \\
+$4$ & $-59872$ & $43976$ & $-185568$ & $-26440$ & $-115944$ \\
+$5$ & $-75268$ & $181238$ & $245158$ & $409600$ & $146828$ \\
+$6$ & $202224$ & $-317666$ & $-103830$ & $-365548$ & $-14388$ \\
+$7$ & $-149004$ & $208160$ & $63154$ & $103752$ & $-27540$ \\
+$8$ & $37796$ & $-58424$ & $-59694$ & $-5546$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $s = 0$, column~$2$ of $G_2(0)$ and $c_{110}(0)$ vanish; at $s = 1$, $G_2(s)$ has a third-order cusp kernel along $\bigl(\frac{-s^3 + s^2 + 3 s + 1}{2}, -s, -1, -s, -1\bigr)^\top$ and a residual first-order kernel along $w_* = (1, -1, 0, 0, 0)^\top$. Define the polynomial matrices over $\Q[s]$:
+\[
+  T_0(s) := \begin{pmatrix}
+    1 & 0 & 0 & 0 & \frac{-s^3 + s^2 + 3 s + 1}{2} \\
+    0 & 1 & 0 & 0 & -s \\
+    0 & 0 & 1 & 0 & -1 \\
+    0 & 0 & 0 & 1 & -s \\
+    0 & 0 & 0 & 0 & -1
+  \end{pmatrix}, \quad
+  U^{-1} := \begin{pmatrix}
+    1 & 0 & 0 & 0 & 0 \\
+    1 & 1 & 0 & 0 & 0 \\
+    0 & 0 & 1 & 0 & 0 \\
+    0 & 0 & 0 & 1 & 0 \\
+    0 & 0 & 0 & 0 & 1
+  \end{pmatrix},
+\]
+$D(s) := \mathrm{diag}(1, 1, s, 1, (1 - s)^3)$, $D_U(s) := \mathrm{diag}(1 - s, 1, 1, 1, 1)$, and $R(s) := D_U(s) U^{-1} D(s) T_0(s) \in \Q[s]^{5 \times 5}$ (with $T_0(s)^2 = I_5$). Evaluating at the $45$ dyadic-rational coefficients listed in Table~\ref{tab:cusp-cert} (and embedded in \nolinkurl{verify_cop3_even_powers.py}), exact polynomial division produces a degree-$\le 9$ symmetric polynomial matrix $G_U(s) \in \Q[s]^{5 \times 5}$ satisfying $G_2(s) = R(s)^\top G_U(s) R(s)$ in $\Q[s]^{5 \times 5}$, and hence the exact $4$-variable polynomial identity
+\begin{equation}
+  \label{eq:cusp-desing-id}
+  2(s + 1)\,\mathfrak{h}_{1, s^2}(x^4, y^4, z^4)
+  \;=\; \bigl(R(s) v\bigr)^\top G_U(s) \bigl(R(s) v\bigr) + 2(s + 1)\bigl(c_{011}(s) P_{011}^2 + c_{101}(s) P_{101}^2 + s \hat{c}_{110}(s) P_{110}^2\bigr)
+\end{equation}
+in $\Q[s, x, y, z]$. Expanding $G_U(s)$ and $(c_{011}(s), c_{101}(s), \hat{c}_{110}(s))$ in the degree-$9$ Bernstein basis $\beta_{9, r}(s) := \binom{9}{r} s^r (1 - s)^{9 - r}$ ($r = 0, \dots, 9$) on $[0, 1]$ gives
+\begin{equation}
+  \label{eq:bernstein-decomp}
+  G_U(s) \;=\; \sum_{r=0}^9 \beta_{9, r}(s)\, B_r, \qquad
+  c_\alpha(s) \;=\; \sum_{r=0}^9 \beta_{9, r}(s)\, b_{\alpha, r} \qquad (\alpha \in \{011, 101, \widehat{110}\}).
+\end{equation}
+Exact integer fraction-free Bareiss elimination verifies that all ten $5 \times 5$ rational control matrices $B_0, \dots, B_9$ have strictly positive leading principal minors ($50/50$ determinants $> 0$, so $B_r \succ 0$ by Sylvester's criterion) and all thirty scalar Bernstein coefficients satisfy $b_{\alpha, r} \ge 49/1024 > 0$. Since $\beta_{9, r}(s) \ge 0$ and $2(s + 1) > 0$ for all $s \in [0, 1]$, dividing \eqref{eq:cusp-desing-id} by $2(s + 1)$ expresses $\mathfrak{h}_{1, s^2}(x^4, y^4, z^4)$ as a sum of squares in $\R[x, y, z]_{12}$ for every $s \in [0, 1]$, proving Theorem~\ref{thm:cuspidal}.
+
+For Corollary~\ref{cor:subcone}(a), $\Sigma_{3, 12}$ is a closed spectrahedral shadow \cite{Mar08,BKT26} and $\Phi_2$ is linear, so $\Phi_2^{-1}(\Sigma_{3, 12}) \subset \COP_3(\R_+^3)$ is a closed spectrahedral shadow; every nonzero reducible $f \in \COP_3(\R_+^3)$ satisfies $f(x^2, y^2, z^2) \in \Sigma_{3, 6}$ (Section~\ref{sec:reducible}) and hence $f(x^4, y^4, z^4) \in \Sigma_{3, 12}$ via $(x, y, z) \mapsto (x^2, y^2, z^2)$, while Theorem~\ref{thm:cuspidal} covers the remaining generators of $\mathcal{K}_{k \le 2}$. For Corollary~\ref{cor:subcone}(b), Theorem~\ref{thm:tilted-class}(c) already proves $\sup_{f \in \mathcal{E}_{\mathrm{tilt}}} k_{\min}(f) = +\infty$, and applying Gulati and Zeiss's family \eqref{eq:GZ-family}---or equivalently noting that $\mathfrak{g}_{p, q} \to Z(p Y + q X - Z)^2$ as $p + q \to 1^-$ reproduces the same Eisenstein derivative obstruction along $x^{2k} = 1, (q + p y^{2k}) = z^{2k}$---likewise gives $\sup_{f \in \mathcal{E}_{\mathrm{ac}}} k_{\min}(f) = +\infty$.
+\end{proof}
+
+\section{Finite Even-Power Sums of Squares Across All Acnodal and Tilted-Cusp Rays}
+\label{sec:acnodal}
+
+By Theorems~\ref{thm:tilted-class} and~\ref{thm:cuspidal} and Section~\ref{sec:reducible}, completing Theorem~\ref{thm:main} reduces to showing that every remaining acnodal ray $f \in \mathcal{E}_{\mathrm{ac}} \setminus \{\mathfrak{g}_{0,0}, \mathfrak{f}_{0,0,0}, \mathfrak{f}_{1,1,1}\}$ and every tilted cuspidal ray $\mathfrak{h}_{p, q, t} \in \mathcal{E}_{\mathrm{tilt}}$ satisfies the hypotheses of Theorem~\ref{thm:laurent} at $m = 16$ (the smallest power of~$2$ yielding uniform syzygy margin $\ge 1/16$ across all seven charts; two-endpoint root peeling subtracts~$1$ from $W - w$ and fails for $m \le 4$). When $p q r > 0$ and $(p, q, r) \ne (1, 1, 1)$ on $\mathfrak{f}_{p, q, r}$, cyclic permutation selects $p \ne 1$; on $\mathfrak{h}_{p, q, t}$ with $p = 0, q > 0$, swapping $(p \leftrightarrow q, Y \leftrightarrow Z, t \mapsto -t)$ reduces to $p > 0, q = 0$. All remaining extreme rays fall into the seven dehomogenized coordinate charts $P(A, B)$ in Table~\ref{tab:acnodal-charts}: five acnodal charts (with acnode at $(1, 1)$ and $B = 0$ double root at $a_{\mathrm{edge}} \ne 1$, so $\mathcal{A}_* := \{a_{\mathrm{edge}}, 1\}$) and two tilted-cusp charts (with no interior zeros in $(0, \infty)^2$ and unique $B = 0$ cusp zero at $A = 1$, so $\mathcal{A}_* := \{1\}$).
+
+\begin{table}[t]
+\centering
+\caption{The seven acnodal and tilted-cusp coordinate charts $P(A, B)$, their $B$-degrees $d_B$, special $A$-sets $\mathcal{A}_* \subset (0, \infty)$, lower/upper half-Newton hull vertex weights $(w, W)$, endpoint boundary roots, and certified $m = 16$ syzygy gaps $\min_{i \le j}(h_{ij} - l_{ij})$.}
+\label{tab:acnodal-charts}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+Subfamily & Chart $P(A, B)$ & $d_B$, $\mathcal{A}_*$ & Half-hull weights $w$ and $W$ & $m=16$ gap \\
+\midrule
+$\mathfrak{f}_{p,q,r}$ ($pqr > 0$, $p \ne 1$) & $\mathfrak{f}_{p,q,r}(B, 1, A)$ & $d_B = 3$, $\{1/p, 1\}$ & $w = (0,0,0,0)$, $W = (\tfrac{3}{2},1,\tfrac{1}{2},0)$ & $1/16$ (both $0,\infty$) \\
+$\mathfrak{f}_{p,0,r}$ ($0<p<1$, $r>0$) & $\mathfrak{f}_{p,0,r}(B, 1, A)$ & $d_B = 2$, $\{1/p, 1\}$ & $w = (0,0,0)$, $W = (\tfrac{3}{2},1,0)$ & $1/8$ ($A \to 0$ only) \\
+$\mathfrak{f}_{0,0,r}$ ($0 < r < 1$) & $\mathfrak{f}_{0,0,r}(A, 1, B)$ & $d_B = 2$, $\{r, 1\}$ & $w = (0,0,\tfrac{1}{2})$, $W = (1,\tfrac{3}{4},\tfrac{1}{2})$ & $3/32$ (neither) \\
+$\mathfrak{g}_{p,q}$ ($pq > 0$, $p+q<1$) & $\mathfrak{g}_{p,q}(B, A, 1)$ & $d_B = 2$, $\{1/p, 1\}$ & $w = (0,0,0)$, $W = (1,1,\tfrac{1}{2})$ & $1$ ($A \to 0$ only) \\
+$\mathfrak{g}_{0,q}$ ($0 < q < 1$) & $\mathfrak{g}_{0,q}(A, B, 1)$ & $d_B = 2$, $\{1/q, 1\}$ & $w = (0,\tfrac{1}{4},\tfrac{1}{2})$, $W = (1,1,\tfrac{1}{2})$ & $3/32$ (neither) \\
+$\mathfrak{h}_{p,q,t}$ ($pq > 0$, $t \ne 0$) & $\mathfrak{h}_{p,q,t}(B, 1, A)$ & $d_B = 3$, $\{1\}$ & $w = (0,0,0,0)$, $W = (\tfrac{3}{2},1,\tfrac{1}{2},0)$ & $1/16$ (both $0,\infty$) \\
+$\mathfrak{h}_{p,0,t}$ ($p > 0$, $t \ne 0$) & $\mathfrak{h}_{p,0,t}(B, A, 1)$ & $d_B = 3$, $\{1\}$ & $w = (0,0,0,0)$, $W = (1,\tfrac{3}{4},\tfrac{1}{2},0)$ & $1/16$ ($A \to 0$ only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-degenerate local geometry of acnodes, tilted cusps, and boundary zeros}
+\label{subsec:local-geom}
+
+Fix any chart $P(A, B) = \sum_{j=0}^{d_B} c_j(A) B^j$ ($d_B \in \{2, 3\}$) from Table~\ref{tab:acnodal-charts}. By Theorem~\ref{thm:tilted-class} and \cite[Theorems~3.15 and~3.20]{And21}, every ray $f$ in Table~\ref{tab:acnodal-charts} is an \emph{irreducible} copositive ternary cubic with isolated real zeros in $\mathbb{P}^2(\R_+)$, yielding four local properties (all verified symbolically in \nolinkurl{verify_cop3_even_powers.py}):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Strict positivity at $B \to \infty$:} Since $a_2(p, q, r) = p r\, a_1(p, q) + p\, a_1(q, r) + a_1(r, p) > 0$, $c_{d_B}(A) > 0$ for every $A \in (0, \infty)$ across all seven charts: $c_3(A) = q^2 a_1(p, q) a_1(r, p) a_2(p, q, r) > 0$ on $\mathfrak{f}_{p,q,r}$; $c_2(A) = (1 - p)^2 > 0$ on $\mathfrak{f}_{p,0,r}$; $c_2(A) = A(1 - r)^2 > 0$ on $\mathfrak{f}_{0,0,r}$; $c_2(A) = q^2 + (1 - p + q)(1 - p - q) A > 0$ on $\mathfrak{g}_{p,q}$; $c_2(A) = A(1 - q)^2 > 0$ on $\mathfrak{g}_{0,q}$; $c_3(A) = 2(1 + p t)(1 - q t) > 0$ on $\mathfrak{h}_{p,q,t}$; and $c_3(A) = 2(1 + p t) > 0$ on $\mathfrak{h}_{p,0,t}$.
+  \item \emph{Boundary double zeros and strictly positive inward derivatives:} On the five acnodal charts, $c_0(A)$ vanishes on $(0, \infty)$ only at the smooth double zero $A = a_{\mathrm{edge}} \ne 1$ with $c_1(a_{\mathrm{edge}}) = \partial_B P(a_{\mathrm{edge}}, 0) > 0$. Similarly, at every $A \to 0^+$ or $A \to \infty$ endpoint boundary double root $b_*^{32} > 0$ across all seven charts, the inward derivative $\mu_* := P^{(1)}(b_*^{32})$ is strictly positive (by B\'ezout's theorem on the line joining the smooth edge tangency to the singular point, and by the explicit positive factorizations verified in \nolinkurl{verify_cop3_even_powers.py}, e.g.,
+  \[
+    \begin{aligned}
+      \partial_A P(0, r) &\;=\; a_1(r,p)^2 a_1(q,r)^2\bigl(p^2 q r\, a_1(q,r) + p r\, a_1(p,q) + a_1(r,p)\bigr) \;>\; 0, \\
+      q^2 \partial_\varepsilon P_\infty(0, 1/q) &\;=\; a_1(p,q)^2 a_1(q,r)^2\bigl(p q r^2 a_1(p,q) + q r\, a_1(r,p) + a_1(q,r)\bigr) \;>\; 0
+    \end{aligned}
+  \]
+  on $\mathfrak{f}_{p,q,r}$ (with $q = 0$, $a_1(q,r) = 1$ at $A \to 0^+$ on $\mathfrak{f}_{p,0,r}$), $q^2 \partial_A P(0, 1/q) = (1 - q)(1 - p - q)^2 > 0$ on $\mathfrak{g}_{p,q}$, $(p + q)^3(1 - q t)^2 > 0$ and $(p + q)^3(1 + p t)^2 > 0$ on $\mathfrak{h}_{p,q,t}$, and $p^3(1 + p t)^2 > 0$ on $\mathfrak{h}_{p,0,t}$).
+  \item \emph{Strictly positive definite Hessian at the acnode $(1, 1)$ (acnodal charts):} Since $P \ge 0$ on $(0, \infty)^2$ vanishes at $(1, 1)$, $\nabla P(1, 1) = 0$ and $\nabla^2 P(1, 1) \succeq 0$. If $\det \nabla^2 P(1, 1) = 0$, restricting $P$ to $L(s) := (1, 1) + s w$ ($0 \ne w \in \ker \nabla^2 P(1, 1)$) gives a cubic in $s$ with vanishing constant, linear, and quadratic terms that is $\ge 0$ near $s = 0$, forcing $P|_L \equiv 0$ and contradicting that $(1, 1)$ is an isolated real zero (also verified symbolically across four positive parameter regions in \nolinkurl{verify_cop3_even_powers.py}).
+  \item \emph{Non-degenerate tilted boundary cusp at $(1, 0)$ (tilted-cusp charts):} For the two tilted-cusp charts $\mathfrak{h}_{p,q,t}(B, 1, A)$ and $\mathfrak{h}_{p,0,t}(B, A, 1)$ ($t \ne 0$), $P(A, B) > 0$ on $(0, \infty)^2$, $c_0(A)$ vanishes on $(0, \infty)$ only at $A = 1$, and writing $s := A - 1$ and $w_1 := s - \tau B$ ($\tau := -t \ne 0$ on $\mathfrak{h}_{p,q,t}$; $\tau := t \ne 0$ on $\mathfrak{h}_{p,0,t}$) expands
+  \begin{equation}
+    \label{eq:tilted-cusp-local}
+    P(1 + s, B) \;=\; \tilde{c}_2 w_1^2 + \kappa B^3 + g_1 w_1 B^2 + g_2 w_1^2 B + g_3 w_1^3,
+  \end{equation}
+  with $\tilde{c}_2 = \frac{1}{2} c_0''(1) > 0$ and $\kappa > 0$ ($\kappa = (1 + p t)^2(1 - q t)^2(2 + p t - q t) > 0$ on $\mathfrak{h}_{p,q,t}$; $\kappa = (1 + p t)^2(2 + p t) > 0$ on $\mathfrak{h}_{p,0,t}$), while $p_6 := [B^3] P = c_3(1) > 0$.
+\end{enumerate}
+
+\subsection{Endpoint Laurent-polynomial Gram lifts and interior smooth Gram family}
+\label{subsec:smooth-gram}
+
+Fix $m := 16 = 2^4$ and $n := 16 d_B \in \{32, 48\}$, and let $v(u) := (1, u, \dots, u^n)^\top$. For any integer $N \ge 2$ and $1 \le l \le N - 1$, Young's inequality gives the nonnegative univariate polynomial
+\begin{equation}
+  \label{eq:young-poly}
+  q_{N, l}(z) \;:=\; \Bigl(1 - \frac{l}{N}\Bigr) + \frac{l}{N} z^{2N} - z^{2l} \;\ge\; 0 \qquad (z \in \R),
+\end{equation}
+which belongs to $\Sigma_{1, 2N}$ and therefore admits a constant positive semidefinite Gram matrix $Q_{N, l} \succeq 0$ on $(1, z, \dots, z^N)^\top$, so that $Q_{N, l} + e_l e_l^\top \succeq e_l e_l^\top$ represents $(1 - \frac{l}{N}) + \frac{l}{N} z^{2N}$.
+
+Interpolate the vertex half-hull weights $w_j, W_j$ of Table~\ref{tab:acnodal-charts} linearly across $i = 16 j + r$ ($0 \le r \le 16$) via $w(i) := w_j + \frac{r}{16}(w_{j+1} - w_j) \in \frac{1}{64}\Z$ and $W(i) := W_j + \frac{r}{16}(W_{j+1} - W_j) \in \frac{1}{64}\Z$, and set $D_0(A) := \mathrm{diag}(A^{w(0)}, \dots, A^{w(n)})$ and $D_\infty(A) := \mathrm{diag}(A^{W(0)}, \dots, A^{W(n)})$.
+
+\begin{lemma}[Algebraic Endpoint Laurent-Polynomial Gram Lifts]
+\label{lem:endpoint-gram}
+For each of the seven charts in Table~\ref{tab:acnodal-charts}, there exist $\delta_0 \in (0, \frac{1}{2}\min\mathcal{A}_*)$, $\Delta_\infty > 2 \max\mathcal{A}_*$, $c_{\mathrm{end}} > 0$, and finite Laurent-polynomial matrices $G_{\mathrm{end}, 0}(A), G_{\mathrm{end}, \infty}(A) \in \R[A^{1/64}, A^{-1/64}]^{(n+1) \times (n+1)}$ representing $P(A, u^{32})$ identically on $(0, \infty)$ such that:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item Let $\widehat{G}_{\mathrm{end}, 0}(A) := D_0(A)^{-1} G_{\mathrm{end}, 0}(A) D_0(A)^{-1}$. If the lower hull has no open-edge root ($\mathfrak{f}_{0,0,r}$, $\mathfrak{g}_{0,q}$), then $\widehat{G}_{\mathrm{end}, 0}(A) \succeq c_{\mathrm{end}} I_{n+1}$ for all $A \in (0, \delta_0]$. If the lower hull has a boundary double root $B = b_0^{32} > 0$ ($\mathfrak{f}_{p,q,r}$ and $\mathfrak{f}_{p,0,r}$ with $b_0^{32} = r$; $\mathfrak{g}_{p,q}$ with $b_0^{32} = 1/q$; $\mathfrak{h}_{p,q,t}$ with $b_0^{32} = q$; $\mathfrak{h}_{p,0,t}$ with $b_0^{32} = p$), then for all $A \in (0, \delta_0]$ one has
+  \[
+    \widehat{G}_{\mathrm{end}, 0}(A) \;\succeq\; c_{\mathrm{end}}\bigl(M_2(b_0^2) M_2(b_0^2)^\top + A I_{n+1}\bigr),
+  \]
+  where $M_2(\alpha) \in \R^{(n+1) \times (n-1)}$ is the multiplication-by-$(u^2 - \alpha)$ Toeplitz matrix.
+  \item Let $\widehat{G}_{\mathrm{end}, \infty}(A) := D_\infty(A)^{-1} G_{\mathrm{end}, \infty}(A) D_\infty(A)^{-1}$. If the upper hull has no open-edge root ($\mathfrak{f}_{p,0,r}$, $\mathfrak{f}_{0,0,r}$, $\mathfrak{g}_{p,q}$, $\mathfrak{g}_{0,q}$, and $\mathfrak{h}_{p,0,t}$), then $\widehat{G}_{\mathrm{end}, \infty}(A) \succeq c_{\mathrm{end}} I_{n+1}$ for all $A \in [\Delta_\infty, \infty)$. On $\mathfrak{f}_{p,q,r}$ and $\mathfrak{h}_{p,q,t}$ (where $2 W = (3, 2, 1, 0)$ has boundary double root $B/A = b_\infty^{32}$, with $b_\infty^{32} = 1/q$ on $\mathfrak{f}_{p,q,r}$ and $b_\infty^{32} = p$ on $\mathfrak{h}_{p,q,t}$), for all $A \in [\Delta_\infty, \infty)$ one has
+  \[
+    \widehat{G}_{\mathrm{end}, \infty}(A) \;\succeq\; c_{\mathrm{end}}\bigl(M_2(b_\infty^2) M_2(b_\infty^2)^\top + A^{-1} I_{n+1}\bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Consider first the seven root-free endpoints. Direct inspection of the hull vertex coefficients $[A^{2 w_j} B^j] P$ and $[A^{2 W_j} B^j] P$ shows that every convex-hull vertex coefficient is strictly positive: for example, on the two-segment upper hull $2 W = (3, 2, 0)$ of $\mathfrak{f}_{p, 0, r}$ ($0 < p < 1$, $a_1(r, p) > 0$), one has $[A^3 B^0] P = p^2 a_1(r, p)(2 - a_1(r, p)) > 0$, $[A^0 B^2] P = (1 - p)^2 > 0$, and $[A^2 B^1] P = (1 - p) a_1(r, p)\bigl(2 p + (1 - p) a_1(r, p)\bigr) > 0$, while on the two-segment upper hull $2 W = (2, \frac{3}{2}, 1, 0)$ of $\mathfrak{h}_{p, 0, t}$ ($1 + p t > 0$), the three hull vertices are $[A^2 B^0] P = p^3 > 0$, $[A B^2] P = p(1 + p t)(3 + p t) > 0$, and $[A^0 B^3] P = 2(1 + p t) > 0$ (verified symbolically in \nolinkurl{verify_cop3_even_powers.py}), and similarly on $\mathfrak{f}_{0,0,r}$, $\mathfrak{g}_{p,q}$, and $\mathfrak{g}_{0,q}$. Along each linear hull segment $[j_a, j_b]$ of length $r = j_b - j_a \in \{1, 2\}$, retaining at least half of each positive hull-vertex diagonal at $16 j_a$ and $16 j_b$ while applying the constant shifted Gram matrices of $q_{16 r, l} + z^{2l}$ ($1 \le l \le 16 r - 1$) after conjugating by $D_{\mathrm{end}}(A)$ places a positive constant multiple of $I_{n+1}$ across all $n + 1$ diagonal indices, while non-hull monomials of $P(A, B)$ enter $\widehat{G}_{\mathrm{end}}$ on the diagonal at order $O(A^{1/2})$ (as $A \to 0^+$) or $O(A^{-1/2})$ (as $A \to \infty$).
+
+For the seven single-segment root endpoints, rescaling $\tilde{u} = u, \varepsilon = A$ (at $A \to 0^+$, where $w \equiv 0$ so $D_0(A) = I_{n+1}$) or $\tilde{u} = A^{-1/32} u, \varepsilon = A^{-1}$ (at $A \to \infty$ on $\mathfrak{f}_{p,q,r}$ and $\mathfrak{h}_{p,q,t}$, where $W(i) = \frac{3}{2} - \frac{i}{32}$) turns $A^{-3 \cdot \mathbf{1}_{\infty}} P(A, u^{32})$ into a cubic polynomial in $\varepsilon$:
+\[
+  P_{\mathrm{end}}(\varepsilon, \tilde{u}^{32}) \;=\; P^{(0)}(\tilde{u}^{32}) + \varepsilon P^{(1)}(\tilde{u}^{32}) + \varepsilon^2 P^{(2)}(\tilde{u}^{32}) + \varepsilon^3 P^{(3)}(\tilde{u}^{32}).
+\]
+Here $P^{(0)}(\tilde{u}^{32}) = (\tilde{u}^{32} - b_*^{32})^2(\alpha \tilde{u}^{32} + \beta) = (\tilde{u}^2 - b_*^2)^2 \tilde{Q}_0(\tilde{u})$ with $\tilde{Q}_0(\tilde{u}) > 0$ on $\R \cup \{\infty\}$ ($\deg \tilde{Q}_0 = 2n - 4$), and $\mu_* := P^{(1)}(b_*^{32}) > 0$ strictly (Section~\ref{subsec:local-geom}(2)). Before dividing by $(\tilde{u}^2 - b_*^2)$, reserve a full diagonal margin by setting $T(\tilde{u}) := \sum_{j=0}^n \tilde{u}^{2j}$ and fixing $0 < \eta < \frac{\mu_*}{2 T(b_*)}$, so that $\tilde{\mu}_* := P^{(1)}(b_*^{32}) - \eta T(b_*) > \frac{\mu_*}{2} > 0$. Dividing $\widetilde{P}^{(1)}(\tilde{u}) := P^{(1)}(\tilde{u}^{32}) - \eta T(\tilde{u})$ twice by $(\tilde{u}^2 - b_*^2)$ in $\R[\tilde{u}^2]$ yields
+\[
+  \widetilde{P}^{(1)}(\tilde{u}) \;=\; \tilde{\mu}_* + \tilde{\nu}_*(\tilde{u}^2 - b_*^2) + (\tilde{u}^2 - b_*^2)^2 \widetilde{R}_2(\tilde{u}^2) \qquad (\deg_{\tilde{u}} \widetilde{R}_2(\tilde{u}^2) \le 2n - 4).
+\]
+Set $q_{\min} := \min_{\tilde{u} \in \R} \tilde{Q}_0(\tilde{u}) > 0$. Completing the square via
+\[
+  \frac{q_{\min}}{4}(\tilde{u}^2 - b_*^2)^2 + \varepsilon \tilde{\nu}_*(\tilde{u}^2 - b_*^2) + \varepsilon \tilde{\mu}_*
+  \;=\; \frac{q_{\min}}{4}\Bigl(\tilde{u}^2 - b_*^2 + \frac{2 \tilde{\nu}_*}{q_{\min}} \varepsilon\Bigr)^2 + \varepsilon\Bigl(\tilde{\mu}_* - \frac{\tilde{\nu}_*^2}{q_{\min}}\varepsilon\Bigr)
+\]
+leaves $(\tilde{u}^2 - b_*^2)^2\bigl[\tilde{Q}_0(\tilde{u}) - \frac{q_{\min}}{4} + \varepsilon \widetilde{R}_2(\tilde{u}^2)\bigr]$ together with $+\eta \varepsilon T(\tilde{u}) + \varepsilon^2 P^{(2)}(\tilde{u}^{32}) + \varepsilon^3 P^{(3)}(\tilde{u}^{32})$. Since $\tilde{Q}_0 - \frac{q_{\min}}{4} > 0$ on $\R \cup \{\infty\}$ has a constant strictly positive definite $(n-1) \times (n-1)$ Gram matrix $G_{\tilde{Q}_0} \succ 0$, representing the $(\tilde{u}^2 - b_*^2)^2$ term by $M_2(b_*^2)(G_{\tilde{Q}_0} + \varepsilon G_{\widetilde{R}_2}) M_2(b_*^2)^\top$ preserves $(\tilde{u}^2 - b_*^2)^2$-divisibility intact and supplies $\succeq c_{\mathrm{end}} M_2(b_*^2) M_2(b_*^2)^\top$ on $(0, \varepsilon_0]$, while restoring $+\eta \varepsilon T(\tilde{u})$ places $+\eta \varepsilon I_{n+1}$ directly across the full diagonal, dominating $\varepsilon^2 P^{(2)} + \varepsilon^3 P^{(3)}$ on $(0, \varepsilon_0]$. Conjugating back by $D_{\mathrm{end}}(A)$ gives a finite Laurent-polynomial matrix in $\R[A^{1/64}, A^{-1/64}]^{(n+1) \times (n+1)}$.
+\end{proof}
+
+\begin{lemma}[{Smooth Interior Gram Lifts on $(\delta_0/4, 4 \Delta_\infty)$}]
+\label{lem:local-gram}
+For each chart in Table~\ref{tab:acnodal-charts} and any $0 < \delta_0 < \min\mathcal{A}_* \le \max\mathcal{A}_* < \Delta_\infty$, there exists a $C^\infty$ map $G_{\mathrm{int}} : (\delta_0/4, 4 \Delta_\infty) \to \mathrm{Sym}_{n+1}(\R)$ representing $P(A, u^{32})$ such that $G_{\mathrm{int}}(A) \succ 0$ for all $A \notin \mathcal{A}_*$, and $G_{\mathrm{int}}(A) \succeq \eta_*(A - A_*)^4 I_{n+1}$ near each $A_* \in \mathcal{A}_*$ for some $\eta_* > 0$.
+\end{lemma}
+
+\begin{proof}
+By a smooth partition of unity on $(\delta_0/4, 4 \Delta_\infty)$, it suffices to construct a $C^\infty$ local lift on a neighborhood $I_{A_*}$ of each $A_* \in (\delta_0/4, 4 \Delta_\infty)$ (noting $(A - A_*)^2 \ge (A - A_*)^4$ for $|A - A_*| \le 1$):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{$A_* \notin \mathcal{A}_*$:} Here $P(A_*, u^{32}) > 0$ on $\R$ with $c_{d_B}(A_*) > 0$, so $P(A_*, u^{32})$ lies in the interior of $\Sigma_{1, 2n}$ and admits $G_* \succ 0$; adding $c_j(A) - c_j(A_*)$ at diagonal index $(16 j, 16 j)$ ($j = 0, \dots, d_B$) is polynomial in $A$ and stays $\succ 0$ near $A_*$.
+  \item \emph{Smooth interior boundary root $A_* = a_{\mathrm{edge}} \ne 1$ (acnodal charts):} Since $c_0(A) = \kappa_0 (A - a_{\mathrm{edge}})^2 + O((A - a_{\mathrm{edge}})^3)$ with $\kappa_0 = \frac{1}{2} c_0''(a_{\mathrm{edge}}) > 0$ and $c_1(a_{\mathrm{edge}}) > 0$, choose $0 < \eta \ll \min(\kappa_0, c_1(a_{\mathrm{edge}}))$ so that
+  \[
+    \widetilde{P}_{\mathrm{edge}}(A, u) \;:=\; P(A, u^{32}) - \eta(A - a_{\mathrm{edge}})^2 \sum_{l=0}^{15} \bigl(q_{16, l}(u) + u^{2l}\bigr),
+  \]
+  where $q_{16, 0}(u) := 0$, has constant term $\ge \frac{\kappa_0}{2}(A - a_{\mathrm{edge}})^2 \ge 0$ at $u = 0$ and satisfies
+  \[
+    u^{-32}\bigl(\widetilde{P}_{\mathrm{edge}}(a_{\mathrm{edge}}, u) - c_0(a_{\mathrm{edge}})\bigr) \;=\; \sum_{j=1}^{d_B} c_j(a_{\mathrm{edge}})\, u^{32(j-1)} \;>\; 0 \qquad \text{on } \R \cup \{\infty\}.
+  \]
+  Representing the constant-term remainder $\widetilde{c}_0(A) := c_0(A) - \eta(A - a_{\mathrm{edge}})^2 \sum_{l=0}^{15}(1 - \frac{l}{16}) \ge 0$ by $\widetilde{c}_0(A) e_0 e_0^\top$ ($C^\infty$ and $\ge 0$ near $a_{\mathrm{edge}}$) and embedding a constant strictly positive definite Gram matrix $G^{(0)} \succ 0$ of $u^{-32}(\widetilde{P}_{\mathrm{edge}}(a_{\mathrm{edge}}, u) - \widetilde{c}_0(a_{\mathrm{edge}}))$ (plus affine diagonal perturbations at $\{16, 32, \dots, n\}$) into rows and columns $\{16, \dots, n\}$ (multiplying by $u^{32}$), then restoring $\eta(A - a_{\mathrm{edge}})^2 \sum_{l=0}^{15}(Q_{16, l} + e_l e_l^\top)$, gives a polynomial-in-$A$ matrix $G_{I_{a_{\mathrm{edge}}}}(A) \succeq \eta'(A - a_{\mathrm{edge}})^2 I_{n+1} \succeq \eta'(A - a_{\mathrm{edge}})^4 I_{n+1}$ on $|A - a_{\mathrm{edge}}| \le \delta_1 \le 1$.
+  \item \emph{Acnode $A_* = 1$ (acnodal charts, $a_{\mathrm{edge}} \ne 1$):} Since $\nabla P(1, 1) = 0$, $\nabla^2 P(1, 1) \succ 0$, and $P(1, B) > 0$ for all $B \in [0, \infty) \setminus \{1\}$, there exists $\eta_1 > 0$ and $\delta_1 \in (0, 1]$ such that the even-in-$u$ polynomial $\widetilde{P}_1(A, u) := P(A, u^{32}) - \eta_1(A - 1)^2 \sum_{j=0}^n u^{2j}$ satisfies $\widetilde{P}_1(A, u) > 0$ for all $u \in \R$ whenever $0 < |A - 1| \le \delta_1$, while $\widetilde{P}_1(1, u) = (u - 1)^2(u + 1)^2 \tilde{Q}_1(u)$ with $\tilde{Q}_1(u) > 0$ on $\R \cup \{\infty\}$. Because $(u - 1)^2$, $(u + 1)^2$, and $\tilde{Q}_1(u)$ are pairwise coprime in $\R[u]$, the polynomial multiplication map $(q_+, q_-, \tilde{Q}) \mapsto q_+ q_- \tilde{Q}$ on monic quadratic factors $q_+, q_-$ and degree-$(2n - 4)$ polynomials $\tilde{Q}$ has invertible Sylvester Jacobian at $A = 1$. By the Implicit Function Theorem (and evenness $u \leftrightarrow -u$), for $|A - 1| \le \delta_1$ (shrinking $\delta_1 > 0$ if needed) we obtain $C^\infty$ coefficients $p_1(A), p_0(A)$ and a $C^\infty$ even polynomial $\tilde{Q}_1(A, u)$ ($\deg_u \tilde{Q}_1 = 2n - 4$, strictly positive on $\R \cup \{\infty\}$ with $C^\infty$ Gram matrix $G_{\tilde{Q}_1}(A) \succ 0$) such that $\widetilde{P}_1(A, u) = (u^2 + p_1(A) u + p_0(A))(u^2 - p_1(A) u + p_0(A)) \tilde{Q}_1(A, u)$. Using the algebraic identity
+  \[
+    (u^2 + p_1 u + p_0)(u^2 - p_1 u + p_0) \;=\; \bigl(u^2 - p_0(A)\bigr)^2 + 4 \Delta_1(A)\, u^2, \qquad
+    \Delta_1(A) := p_0(A) - \tfrac{1}{4} p_1(A)^2 \;\ge\; 0,
+  \]
+  the matrix
+  \[
+    G_{I_1}(A) \;:=\; M_2(p_0(A)) G_{\tilde{Q}_1}(A) M_2(p_0(A))^\top + 4 \Delta_1(A)\, S_1 G_{\tilde{Q}_1}(A) S_1^\top + \eta_1(A - 1)^2 I_{n+1}
+  \]
+  (where $S_1 \in \R^{(n+1) \times (n-1)}$ shifts by $u$) is $C^\infty$ on $I_1$, represents $P(A, u^{32})$, and satisfies $G_{I_1}(A) \succeq \eta_1(A - 1)^2 I_{n+1} \succeq \eta_1(A - 1)^4 I_{n+1}$.
+  \item \emph{Tilted boundary cusp $A_* = 1$ (tilted-cusp charts, $d_B = 3, n = 48$):} Put $s := A - 1$ and $y := u^{16}$ ($B = y^2$) in \eqref{eq:tilted-cusp-local}, writing $P(1 + s, y^2) = p_0(s) + p_2(s) y^2 + p_4(s) y^4 + p_6 y^6$ ($\tilde{c}_2 > 0, \kappa > 0, p_6 > 0, \tau \ne 0$). On the $4$-element sub-basis $(1, u^{16}, u^{32}, u^{48})^\top = (1, y, y^2, y^3)^\top$, set
+  \[
+    a(s) := \frac{\kappa + p_6}{\tau^2} s^2, \qquad
+    b(s) := -\frac{p_6}{\tau} s - \left(\frac{1}{2} + \frac{(g_1 \tau - 2\kappa)^2}{8 \tilde{c}_2 \tau^4}\right) s^2,
+  \]
+  and define the quadratic-polynomial-in-$s$ $4 \times 4$ symmetric matrix
+  \[
+    G_{\mathrm{cusp}}(s) \;:=\; \begin{pmatrix}
+      p_0(s) & 0 & \tfrac{1}{2}(p_2(s) - a(s)) & 0 \\
+      0 & a(s) & 0 & b(s) \\
+      \tfrac{1}{2}(p_2(s) - a(s)) & 0 & p_4(s) - 2 b(s) & 0 \\
+      0 & b(s) & 0 & p_6
+    \end{pmatrix}.
+  \]
+  With $w(y) := (1, y, y^2, y^3)^\top$, direct expansion (verified symbolically in \nolinkurl{verify_cop3_even_powers.py}) confirms $w(y)^\top G_{\mathrm{cusp}}(s) w(y) = P(1 + s, y^2)$, while its odd $2 \times 2$ block has trace $p_6 + O(s^2) > 0$ and determinant $\frac{\kappa p_6}{\tau^2} s^2 + O(|s|^3)$, and its even $2 \times 2$ block has trace $\tilde{c}_2 \tau^2 + O(|s|) > 0$ and determinant $\tilde{c}_2 s^4 + O(|s|^5)$ (canceling all $s^0, \dots, s^3$ terms!). Hence $G_{\mathrm{cusp}}(s) \succeq \eta_0 s^4 I_4$ for $|s| \le \delta_1$. Subtracting $\frac{47}{2}\eta' s^4(1 + u^{96})$ ($0 < \eta' < \frac{\eta_0}{48}$) from the $(0, 0)$ and $(48, 48)$ entries of the embedded $49 \times 49$ matrix and adding $\eta' s^4 \sum_{l=1}^{47}(Q_{48, l} + e_l e_l^\top)$ yields an explicit polynomial-in-$A$ matrix $G_{I_1}(A) \succeq \eta'(A - 1)^4 I_{49}$ representing $P(A, u^{32})$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Root-peeled Gram-syzygy basis, Laurent endpoint splitting, and 3-jet rational-power approximation}
+\label{subsec:syzygy-approx}
+
+A symmetric matrix $S \in \mathrm{Sym}_{n+1}(\R)$ satisfies $v(u)^\top S v(u) = 0$ in $\R[u]$ if and only if the symmetric bivariate polynomial $v(u)^\top S v(w)$ vanishes on $u = w$, i.e., $(u - w)^2 \mid v(u)^\top S v(w)$ in $\R[u, w]$. Thus the Gram-syzygy subspace $\mathcal{Z} := \{S \in \mathrm{Sym}_{n+1}(\R) : v(u)^\top S v(u) = 0\}$ has dimension $\binom{n}{2}$ and is parameterized bijectively by symmetric polynomials of bidegree $\le (n - 2, n - 2)$ multiplied by $(u - w)^2$.
+
+For each chart in Table~\ref{tab:acnodal-charts}, define the unitriangular root-peeled basis $\{\tilde{e}_i(u, A)\}_{i=0}^{n-2}$ of $\R[u]_{\le n-2}$ by:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $\tilde{e}_i(u, A) := u^i$ ($0 \le i \le n - 2$) on $\mathfrak{f}_{0,0,r}$ and $\mathfrak{g}_{0,q}$ (no endpoint root);
+  \item $\tilde{e}_0 := 1$, $\tilde{e}_1 := u$, and $\tilde{e}_i(u, A) := u^{i-2}(u^2 - b_0^2)$ ($2 \le i \le n - 2$) on $\mathfrak{f}_{p,0,r}$, $\mathfrak{g}_{p,q}$, and $\mathfrak{h}_{p,0,t}$ ($A \to 0^+$ root only);
+  \item $\tilde{e}_0 := 1$, $\tilde{e}_1 := u$, $\tilde{e}_2 := u^2 - b_0^2$, $\tilde{e}_3 := u(u^2 - b_0^2)$, and $\tilde{e}_i(u, A) := u^{i-4}(u^2 - b_0^2)(u^2 - b_\infty^2 A^{1/16})$ ($4 \le i \le n - 2$) on $\mathfrak{f}_{p,q,r}$ and $\mathfrak{h}_{p,q,t}$ (both $A \to 0^+$ and $A \to \infty$ roots).
+\end{itemize}
+For $0 \le i \le j \le n - 2$, let $S_{ij}(A) \in \mathcal{Z} \cap \R[A^{1/16}]^{(n+1) \times (n+1)}$ be the unique symmetric matrix defined by
+\begin{equation}
+  \label{eq:def-Sij}
+  v(u)^\top S_{ij}(A) v(w) \;:=\; (u - w)^2\bigl(\tilde{e}_i(u, A)\tilde{e}_j(w, A) + \tilde{e}_j(u, A)\tilde{e}_i(w, A)\bigr).
+\end{equation}
+Because $\{\tilde{e}_i(u, A)\}_{i=0}^{n-2}$ is unitriangular in $u$ with entries in $\R[A^{1/16}]$, $\{S_{ij}(A)\}_{0 \le i \le j \le n-2}$ forms a basis of $\mathcal{Z}$ at every $A > 0$ whose inverse coordinate map has entries in $\R[A^{1/16}]$.
+
+\begin{lemma}[Endpoint Dominance Intervals $(l_{ij}, h_{ij})$ at $m = 16$]
+\label{lem:syzygy-gaps}
+For $0 \le i \le n - 2$ and $\sigma \in \{0, 1, 2\}$, write $u^\sigma \tilde{e}_i(u, A) = \sum_{(d, \rho)} \gamma_{i,\sigma,d,\rho} A^\rho u^d$, set $\mathrm{pen}_0(i) := 0$ if either the chart has no $A \to 0^+$ root or $(u^2 - b_0^2) \mid \tilde{e}_i$, and $\mathrm{pen}_0(i) := \frac{1}{2}$ otherwise; similarly set $\mathrm{pen}_\infty(i) := 0$ if either the chart has no $A \to \infty$ root or $(u^2 - b_\infty^2 A^{1/16}) \mid \tilde{e}_i$, and $\mathrm{pen}_\infty(i) := \frac{1}{2}$ otherwise. Put
+\[
+  l(i, \sigma) \;:=\; \max_{(d, \rho)} \bigl(w(d) + \mathrm{pen}_0(i) - \rho\bigr), \qquad
+  h(i, \sigma) \;:=\; \min_{(d, \rho)} \bigl(W(d) - \mathrm{pen}_\infty(i) - \rho\bigr),
+\]
+and for $0 \le i \le j \le n - 2$ define
+\[
+  l_{ij} \;:=\; \max_{\sigma \in \{0,1,2\}}\bigl(l(i, \sigma) + l(j, 2 - \sigma)\bigr), \qquad
+  h_{ij} \;:=\; \min_{\sigma \in \{0,1,2\}}\bigl(h(i, \sigma) + h(j, 2 - \sigma)\bigr).
+\]
+Then across all seven charts in Table~\ref{tab:acnodal-charts} at $m = 16$:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\alph*)}]
+  \item Every pair $0 \le i \le j \le n - 2$ satisfies $h_{ij} - l_{ij} \ge \frac{1}{16} > 0$;
+  \item There exists $C > 0$ such that for all $x \in \R^{n+1}$, $\bigl|x^\top S_{ij}(A) x\bigr| \le C A^{-l_{ij}}\bigl(x^\top G_{\mathrm{end}, 0}(A) x\bigr)$ for $A \in (0, \delta_0]$ and $\bigl|x^\top S_{ij}(A) x\bigr| \le C A^{-h_{ij}}\bigl(x^\top G_{\mathrm{end}, \infty}(A) x\bigr)$ for $A \in [\Delta_\infty, \infty)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is a finite rational-arithmetic verification across the seven $(w, W)$ pairs of Table~\ref{tab:acnodal-charts} (496 pairs for $d_B = 2, n = 32$; 1,128 pairs for $d_B = 3, n = 48$; 5,368 pairs in total), certified in exact arithmetic in \nolinkurl{verify_cop3_even_powers.py} with chart minima $(\frac{1}{16}, \frac{1}{8}, \frac{3}{32}, 1, \frac{3}{32}, \frac{1}{16}, \frac{1}{16})$.
+
+For~(b), expand $(u - w)^2 = u^2 - 2 u w + w^2$ in \eqref{eq:def-Sij}, writing $S_{ij}(A)$ as a signed sum of symmetric outer products of the coefficient vectors $c_{i, \sigma}(A) \in \R^{n+1}$ of $u^\sigma \tilde{e}_i(u, A)$ and $c_{j, 2-\sigma}(A)$ of $w^{2-\sigma} \tilde{e}_j(w, A)$ ($\sigma \in \{0, 1, 2\}$). Substitute $x = D_0(A)^{-1} y$; then $\|D_0(A)^{-1} c_{i, \sigma}(A)\|_2 = O\bigl(A^{-(l(i, \sigma) - \mathrm{pen}_0(i))}\bigr)$ as $A \to 0^+$. When $\mathrm{pen}_0(i) = 0$ on a root chart ($w \equiv 0$, $D_0(A) = I_{n+1}$), $(u^2 - b_0^2) \mid u^\sigma \tilde{e}_i(u, A)$, so $c_{i, \sigma}(A) \in \mathrm{im}(M_2(b_0^2))$; by Lemma~\ref{lem:endpoint-gram}(a),
+\[
+  \bigl|y^\top c_{i, \sigma}(A)\bigr| \;\le\; C' \|M_2(b_0^2)^\top y\|_2 \cdot \|D_0(A)^{-1} c_{i, \sigma}(A)\|_2 \;\le\; C'' A^{-l(i, \sigma)} \bigl(y^\top \widehat{G}_{\mathrm{end}, 0}(A) y\bigr)^{1/2}.
+\]
+When $\mathrm{pen}_0(i) = \frac{1}{2}$, Lemma~\ref{lem:endpoint-gram}(a) gives $\widehat{G}_{\mathrm{end}, 0}(A) \succeq c_{\mathrm{end}} A I_{n+1}$, so
+\[
+  \bigl|y^\top c_{i, \sigma}(A)\bigr| \;\le\; c_{\mathrm{end}}^{-1/2} A^{-1/2} \|c_{i, \sigma}(A)\|_2 \bigl(y^\top \widehat{G}_{\mathrm{end}, 0}(A) y\bigr)^{1/2} \;\le\; C'' A^{-l(i, \sigma)} \bigl(y^\top \widehat{G}_{\mathrm{end}, 0}(A) y\bigr)^{1/2}.
+\]
+Multiplying the bounds for $(i, \sigma)$ and $(j, 2 - \sigma)$ yields~(b) as $A \to 0^+$. At $A \to \infty$ under $x = D_\infty(A)^{-1} y$, the root-free charts have $\widehat{G}_{\mathrm{end}, \infty}(A) \succeq c_{\mathrm{end}} I_{n+1}$, while on $\mathfrak{f}_{p,q,r}$ and $\mathfrak{h}_{p,q,t}$ ($W(d) = \frac{3}{2} - \frac{d}{32}$) the slope shift $W(d + 2) = W(d) - \frac{1}{16}$ cancels $A^{1/16}$ in $D_\infty(A)^{-1}(u^2 - b_\infty^2 A^{1/16}) u^d \mapsto A^{-W(d+2)}(u^{d+2} - b_\infty^2 u^d)$, placing $D_\infty(A)^{-1} c_{i, \sigma}(A) \in \mathrm{im}(M_2(b_\infty^2))$ whenever $\mathrm{pen}_\infty(i) = 0$ and yielding the identical bound as $A \to \infty$.
+\end{proof}
+
+\begin{lemma}[Weighted Rational-Power Density with Multi-Point 3-Jet Interpolation]
+\label{lem:jet-density}
+Let $l < h$ in $\R$, let $0 < \alpha < \beta < \infty$, and let $\mathcal{A}_* \subset (\alpha, \beta)$ have $1 \le |\mathcal{A}_*| \le 2$. Fix $l' < h'$ with $l < l' < h' < h$. For every $\psi \in C_c^\infty\bigl((\alpha, \beta)\bigr)$ and every $\varepsilon > 0$, there exists a finite rational-exponent linear combination $p(A) = \sum_{q \in \mathcal{Q}} \tilde{c}_q A^q$ ($\mathcal{Q} \subset (l', h') \cap \Q$ finite, $\tilde{c}_q \in \R$) such that:
+\begin{enumerate}[leftmargin=*,nosep,label=\textup{(\roman*)}]
+  \item $|p(A) - \psi(A)| \le \varepsilon (A^{l'} + A^{h'})$ for all $A \in (0, \infty)$; and
+  \item $p^{(m)}(A_*) = \psi^{(m)}(A_*)$ for $m \in \{0, 1, 2, 3\}$ and $|p(A) - \psi(A)| \le \varepsilon (A - A_*)^4$ for all $A \in [\alpha, \beta]$ and $A_* \in \mathcal{A}_*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $A = e^x$, $[a, b] := [\ln \alpha, \ln \beta]$, $\mathcal{X}_* := \{\ln A_* : A_* \in \mathcal{A}_*\} \subset (a, b)$ ($K := |\mathcal{X}_*| \in \{1, 2\}$), $\tilde{\psi}(x) := \psi(e^x) \in C_c^\infty((a, b))$, and $w(x) := e^{l' x} + e^{h' x}$. Define the Banach space
+\begin{align*}
+  \mathcal{X} &\;:=\; \Bigl\{ f \in C(\R) : \lim_{|x| \to \infty} \frac{|f(x)|}{w(x)} = 0 \;\text{ and }\; f|_{[a, b]} \in C^4([a, b]) \Bigr\}, \\
+  \|f\|_{\mathcal{X}} &\;:=\; \sup_{x \in \R} \frac{|f(x)|}{w(x)} + \sum_{m=1}^4 \|f^{(m)}\|_{C([a, b])}.
+\end{align*}
+Clearly $\mathcal{S} := \mathrm{span}\{e^{q x} : q \in (l', h') \cap \Q\} \subset \mathcal{X}$. The map $f \mapsto (w^{-1} f, f'|_{[a,b]}, \dots, f^{(4)}|_{[a,b]})$ embeds $\mathcal{X}$ isometrically into $C_0(\R) \times C([a, b])^4$. Suppose $\Lambda \in \mathcal{X}^*$ vanishes on $\mathcal{S}$. By Hahn--Banach and Riesz--Markov, there exist finite signed Borel measures $\mu_0$ on $\R$ and $\mu_1, \dots, \mu_4$ on $[a, b]$ such that
+\[
+  \Lambda(f) \;=\; \int_{\R} \frac{f(x)}{w(x)}\, d\mu_0(x) + \sum_{m=1}^4 \int_a^b f^{(m)}(x)\, d\mu_m(x) \qquad (f \in \mathcal{X}).
+\]
+For $z$ in the open vertical strip $\Omega := \{z \in \C : l' < \mathrm{Re}\, z < h'\}$, $|e^{z x}| \le w(x)$ for all $x \in \R$, so $\Phi(z) := \int_{\R} w(x)^{-1} e^{z x}\, d\mu_0(x) + \sum_{m=1}^4 z^m \int_a^b e^{z x}\, d\mu_m(x)$ is holomorphic on $\Omega$ and vanishes on $(l', h') \cap \Q$, hence $\Phi(z) \equiv 0$ on $\Omega$ by the Identity Theorem. Fixing $q_0 := \frac{l' + h'}{2} \in (l', h')$, the compactly supported smooth function $\psi_0(x) := e^{-q_0 x} \tilde{\psi}(x) \in C_c^\infty(\R)$ has Schwartz Fourier transform $\widehat{\psi}_0 \in \mathcal{S}(\R)$, so Fourier inversion $\tilde{\psi}(x) = \frac{1}{2\pi} \int_{\R} \widehat{\psi}_0(t) e^{(q_0 + i t) x}\, dt$ (differentiated up to four times on $[a, b]$) and Fubini's theorem yield $\Lambda(\tilde{\psi}) = \frac{1}{2\pi} \int_{\R} \widehat{\psi}_0(t) \Phi(q_0 + i t)\, dt = 0$. By Hahn--Banach, $\tilde{\psi}$ lies in the $\|\cdot\|_{\mathcal{X}}$-closure of $\mathcal{S}$.
+
+Fix $4 K$ rational exponents $q_1 < \dots < q_{4K}$ in $(l', h') \cap \Q$. If $\phi(x) = \sum_{r=1}^{4K} \gamma_r e^{q_r x}$ vanishes to order $\ge 4$ at each point of $\mathcal{X}_*$ ($\ge 4 K$ real zeros counted with multiplicity), inductive multiplication by $e^{-q_r x}$ and differentiation using Rolle's theorem gives $\gamma_1 = \dots = \gamma_{4K} = 0$, so the $4K \times 4K$ confluent evaluation matrix $V$ evaluating $\phi^{(m)}(x_*)$ ($x_* \in \mathcal{X}_*$, $0 \le m \le 3$) on $(\gamma_1, \dots, \gamma_{4K})$ is invertible. Approximating $\tilde{\psi}$ to tolerance $\delta \ll \varepsilon$ in $\|\cdot\|_{\mathcal{X}}$ by $\tilde{p}_0 \in \mathcal{S}$ and subtracting $\sum_{r=1}^{4K} \gamma_r e^{q_r x}$ where $\gamma = O(\delta)$ solves $V \gamma = (\tilde{p}_0^{(m)}(x_*) - \tilde{\psi}^{(m)}(x_*))_{x_*, m}$ produces $\tilde{p} \in \mathcal{S}$ matching the 3-jet of $\tilde{\psi}$ on $\mathcal{X}_*$ with $\|\tilde{p} - \tilde{\psi}\|_{\mathcal{X}} = O(\delta)$. Taylor's theorem of order~$4$ around each $x_* \in \mathcal{X}_*$ on $[a, b]$ and $x = \ln A$ yield~(i) and~(ii) for $\delta$ sufficiently small.
+\end{proof}
+
+\begin{proof}[Completion of the Proof of Theorem~\ref{thm:main}]
+Fix any chart $P(A, B)$ in Table~\ref{tab:acnodal-charts} ($m = 16$). Because both $(n+1) \times (n+1)$ matrices $G_{\mathrm{end}, 0}(A)$ and $G_{\mathrm{end}, \infty}(A)$ in Lemma~\ref{lem:endpoint-gram} represent $P(A, u^{32})$ with entries in $\R[A^{1/64}, A^{-1/64}]$, their difference expands uniquely as a finite Laurent sum
+\[
+  G_{\mathrm{end}, \infty}(A) - G_{\mathrm{end}, 0}(A) \;=\; \sum_{0 \le i \le j \le n-2} \phi_{ij}(A)\, S_{ij}(A), \qquad \phi_{ij}(A) = \sum_{q \in \frac{1}{64}\Z} c_{ij, q} A^q.
+\]
+Split each finite sum $\phi_{ij}(A) = \phi_{ij}^<(A) + \phi_{ij}^\ge(A)$, where $\phi_{ij}^<(A) := \sum_{q \le l_{ij}} c_{ij, q} A^q$ and $\phi_{ij}^\ge(A) := \sum_{q > l_{ij}} c_{ij, q} A^q$, and define the single finite Laurent-polynomial base matrix
+\[
+  G_{\mathrm{base}}(A) \;:=\; G_{\mathrm{end}, 0}(A) + \sum_{0 \le i \le j \le n-2} \phi_{ij}^\ge(A)\, S_{ij}(A)
+  \;=\; G_{\mathrm{end}, \infty}(A) - \sum_{0 \le i \le j \le n-2} \phi_{ij}^<(A)\, S_{ij}(A).
+\]
+Every exponent $q$ in $\phi_{ij}^\ge$ satisfies $q > l_{ij}$, while by Lemma~\ref{lem:syzygy-gaps}(a) every exponent $q$ in $\phi_{ij}^<$ satisfies $q \le l_{ij} < h_{ij}$. By Lemma~\ref{lem:syzygy-gaps}(b), shrinking $\delta_0 \in (0, \frac{1}{2}\min\mathcal{A}_*)$ and increasing $\Delta_\infty > 2\max\mathcal{A}_*$ fixes $\delta_0, \Delta_\infty$ such that
+\begin{equation}
+  \label{eq:Gbase-ends}
+  G_{\mathrm{base}}(A) \;\succeq\; \tfrac{1}{2} G_{\mathrm{end}, 0}(A) \;\succ\; 0 \quad \text{on } (0, \delta_0], \qquad
+  G_{\mathrm{base}}(A) \;\succeq\; \tfrac{1}{2} G_{\mathrm{end}, \infty}(A) \;\succ\; 0 \quad \text{on } [\Delta_\infty, \infty).
+\end{equation}
+
+Now invoke Lemma~\ref{lem:local-gram} with these fixed $(\delta_0, \Delta_\infty)$ to obtain $G_{\mathrm{int}}$ on $(\delta_0/4, 4 \Delta_\infty)$, choose a smooth cutoff $\chi \in C_c^\infty((\delta_0/2, 2 \Delta_\infty))$ with $0 \le \chi \le 1$ and $\chi \equiv 1$ on $[\delta_0, \Delta_\infty]$, and define
+\[
+  G_0(A) \;:=\; (1 - \chi(A))\, G_{\mathrm{base}}(A) + \chi(A)\, G_{\mathrm{int}}(A) \qquad (A \in (0, \infty)).
+\]
+By \eqref{eq:Gbase-ends} and Lemma~\ref{lem:local-gram}, $G_0(A)$ represents $P(A, u^{32})$, satisfies $G_0(A) = G_{\mathrm{base}}(A)$ outside $[\delta_0/2, 2 \Delta_\infty]$, satisfies $G_0(A) \succeq \eta_*(A - A_*)^4 I_{n+1}$ on disjoint open neighborhoods $I_{A_*} \subset (\delta_0, \Delta_\infty)$ of each $A_* \in \mathcal{A}_*$, and satisfies $\inf_{A \in K} \lambda_{\min}(G_0(A)) =: c_K > 0$ on the compact complement $K := [\delta_0/2, 2 \Delta_\infty] \setminus \bigcup_{A_* \in \mathcal{A}_*} I_{A_*}$. Moreover, $G_0(A) - G_{\mathrm{base}}(A) = \chi(A)(G_{\mathrm{int}}(A) - G_{\mathrm{base}}(A)) \in \mathcal{Z}$ vanishes identically outside $(\delta_0/2, 2 \Delta_\infty)$, so its coordinates in $\{S_{ij}(A)\}$,
+\[
+  G_0(A) - G_{\mathrm{base}}(A) \;=\; \sum_{0 \le i \le j \le n-2} \psi_{ij}(A)\, S_{ij}(A),
+\]
+satisfy $\psi_{ij} \in C_c^\infty((\delta_0/2, 2 \Delta_\infty))$ for every $0 \le i \le j \le n - 2$.
+
+For each $0 \le i \le j \le n - 2$, pick rational subinterval endpoints $l_{ij} < l'_{ij} < h'_{ij} < h_{ij}$ (non-empty by Lemma~\ref{lem:syzygy-gaps}(a)) and apply Lemma~\ref{lem:jet-density} on $(\alpha, \beta) = (\delta_0/2, 2 \Delta_\infty)$ with $\mathcal{A}_*$ to obtain $p_{ij}(A) = \sum_{q \in \mathcal{Q}_{ij}} \tilde{c}_{ij, q} A^q$ ($\mathcal{Q}_{ij} \subset (l'_{ij}, h'_{ij}) \cap \Q$). Define
+\[
+  G(A) \;:=\; G_{\mathrm{base}}(A) + \sum_{0 \le i \le j \le n-2} p_{ij}(A)\, S_{ij}(A)
+  \;=\; G_0(A) + \sum_{0 \le i \le j \le n-2} \bigl(p_{ij}(A) - \psi_{ij}(A)\bigr)\, S_{ij}(A).
+\]
+Then $v(u)^\top G(A) v(u) = P(A, u^{32})$ identically on $(0, \infty)$. For $A \in (0, \delta_0/2]$ (where $\psi_{ij} \equiv 0$ and $G_0(A) = G_{\mathrm{base}}(A)$), Lemma~\ref{lem:jet-density}(i), Lemma~\ref{lem:syzygy-gaps}(b), and \eqref{eq:Gbase-ends} bound the perturbation in quadratic-form order by $O(\varepsilon (\delta_0/2)^{l'_{ij} - l_{ij}}) G_0(A)$, and similarly by $O(\varepsilon (2 \Delta_\infty)^{h'_{ij} - h_{ij}}) G_0(A)$ on $[2 \Delta_\infty, \infty)$. On each $I_{A_*}$ ($A_* \in \mathcal{A}_*$), Lemma~\ref{lem:jet-density}(ii) bounds $\|G(A) - G_0(A)\|_2 \le C_1 \varepsilon (A - A_*)^4$, which is dominated by $\eta_*(A - A_*)^4 I_{n+1}$; and on the compact set $K$ (which includes both transition intervals $[\delta_0/2, \delta_0]$ and $[\Delta_\infty, 2 \Delta_\infty]$), Lemma~\ref{lem:jet-density}(i) bounds $\|G(A) - G_0(A)\|_2 \le C_2 \varepsilon < c_K$. Choosing $\varepsilon > 0$ sufficiently small yields $G(A) \succeq \frac{1}{2} G_0(A) \succeq 0$ for all $A \in (0, \infty)$.
+
+Finally, let $M \in \Z_{\ge 1}$ be the least common denominator of $64$ and all finitely many rational exponents in $\bigcup_{i \le j} \mathcal{Q}_{ij}$. Writing $t = A^{1/M}$ expresses $G(t) \in \R[t, t^{-1}]^{(n+1) \times (n+1)}$ with $G(t) \succeq 0$ on $(0, \infty)$, so Theorem~\ref{thm:laurent} yields $f(x^{2k}, y^{2k}, z^{2k}) \in \Sigma_{3, 6k}$ at $k = 16 M$. Combining this with Section~\ref{sec:reducible} and Theorem~\ref{thm:cuspidal} completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Verification Architecture, Reproducibility, and AI Contributions}
+\label{sec:verification}
+
+All rational-arithmetic, polynomial-identity, Bernstein--Sylvester, and convex-hull components of Theorems~\ref{thm:main}--\ref{thm:cuspidal} are independently audited in the standalone Python~3 script \nolinkurl{verifier/verify_cop3_even_powers.py} (publicly archived at \url{https://github.com/Aargau/copositive-ternary-cubics-sos}), using exclusively Python standard-library exact integer (\texttt{int}) and rational (\texttt{fractions.Fraction}) arithmetic with zero external dependencies. At startup, the script parses its own source via \texttt{ast.parse} and rejects any floating-point literal, any reference to the \texttt{float} identifier, or execution under \texttt{-O}. Running
+\begin{verbatim}
+python -I -B -S verifier/verify_cop3_even_powers.py --selftest
+\end{verbatim}
+completes in under five seconds and executes five verification stages together with a ten-mutant adversarial self-test:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \emph{Complete extreme-ray and tilted-cusp audit:} Symbolic verification in $\Q[p, q, t, X, Y, Z]$ of the $9$-square $k = 1$ AM--GM cubic identity~\eqref{eq:motzkin-k1}, the dual half-space copositivity identities~\eqref{eq:def-hpqt} and~\eqref{eq:hpqt-dual}, swap symmetry, cusp quadratic jet and boundary double-zero factorizations of $\mathfrak{h}_{p, q, t}$, specialization $\mathfrak{h}_{p, q, 0} = \mathfrak{h}_{p, q}$ (confirming $+3 p^2 q$ on $Y^2 Z$), the explicit tilted witness $\frac{9}{8}\mathfrak{h}_{1, 1, 1/3}$, the Eisenstein-arc and $Z = -1$ derivative identities for $\mathfrak{h}_{1, 1, 1-\varepsilon}$, and the coordinate-swap reduction of \cite[Theorem~1.5(2)]{And21}.
+  \item \emph{Corner and Schur acnodal $k_{\min} = 2$ checks:} Exhaustive half-Newton $4$-parity obstruction at $k = 1$ for $\mathfrak{g}_{0,0}$ and $\mathfrak{f}_{0,0,0}$, together with exact polynomial expansion of the $3$-square, $9$-square, and $4$-square $k = 2$ identities~\eqref{eq:g00-k2}--\eqref{eq:f111-k2}.
+  \item \emph{Uniform $k_{\min}(\mathfrak{h}_{p, q, 0}) = 2$ certificate:} Verification of weighted scale/swap invariance, $k = 1$ impossibility across $s \in [0, 1]$, reverse polynomial congruence $R(s)^\top G_U(s) R(s) = G_2(s)$ in $\Q[s]^{5 \times 5}$ from Table~\ref{tab:cusp-cert}, full $4$-variable expansion of~\eqref{eq:cusp-desing-id} in $\Q[s, x, y, z]$, degree-$9$ Bernstein basis reconstruction, fraction-free Bareiss leading principal minors ($50/50 > 0$) across $B_0, \dots, B_9$, and strict positivity ($30/30 \ge 49/1024 > 0$) of the odd Bernstein control scalars.
+  \item \emph{All seven acnodal and tilted-cusp charts and $m = 16$ syzygy dominance intervals:} Exact verification of $a_2(p,q,r) = p r a_1(p,q) + p a_1(q,r) + a_1(r,p)$, univariate SOS decompositions of $q_{16, l}(z)$ and $q_{48, l}(z)$, symbolic $s^2$/$s^4$ block-determinant positivity of the $4 \times 4$ tilted-cusp Gram matrix $G_{\mathrm{cusp}}(s)$, four-region positive-coefficient proof of $\det \nabla^2 P_{\mathfrak{f}}(1, 1) > 0$ (plus closed-form Hessians on $\mathfrak{g}_{p,q}, \mathfrak{g}_{0,q}$), exact boundary $c_0(A), c_{d_B}(A)$, cusp-ray $\kappa > 0$, and endpoint inward-derivative factorizations across all seven charts, and exact rational verification of $h_{ij} - l_{ij} \ge \frac{1}{16} > 0$ across all $5368$ pairs $0 \le i \le j \le n - 2$ in Table~\ref{tab:acnodal-charts}.
+  \item \emph{Adversarial self-test (\texttt{-{}-selftest}):} Injects ten targeted falsehoods (the $+36 p^2 q$ misprint, corrupted Bernstein and congruence polynomials, false $k = 1$ SOS claim, corrupted $\mathfrak{f}_{0,0,0}$ and $\mathfrak{f}_{1,1,1}$ $k = 2$ square weights, undersized $m = 2$, omitted $A \to \infty$ root peel, omitted tilted-cusp $s^2$ off-diagonal borrow, and an AST float literal) and verifies that every mutation raises an assertion failure.
+\end{enumerate}
+
+\paragraph{Disclosure of AI contributions and source preprint.}
+We cite the December~21, 2026 preprint of Gulati and Zeiss \cite{GZ26} (posted on Hexagon as \texttt{hexagon:2612.05552v2}). AI research assistants (Gemini Carbon, Claude Mythos~5.2, and GPT-6.3 Astra, coordinated by the author) assisted in literature triage, algebraic exploration of the cuspidal Bernstein certificate and $k = 2$ closed-form identities, adversarial identification of the tilted-cusp stratum $\mathfrak{h}_{p, q, t}$ and its $4 \times 4$ polynomial Gram lift, hostile break-testing of the Laurent-splitting argument, and drafting of the zero-float verification suite. All mathematical claims, proofs, and code were reviewed and validated by the author, who takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{And21}
+T.~Ando, \emph{Extremal cubic inequalities of three variables}, Toyama Math.\ J.\ / Trans.\ J.\ Inequal.\ \textbf{8} (2024), Art.~08-01-001; preprint \href{https://arxiv.org/abs/2109.01319}{arXiv:2109.01319v3}.
+
+\bibitem{BKT26}
+M.~Bodirsky, M.~Kummer, and A.~Thom, \emph{Spectrahedral shadows and completely positive maps on real closed fields}, J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{28} (2026), no.~5, 2233--2259, \href{https://arxiv.org/abs/2206.06312}{arXiv:2206.06312}.
+
+\bibitem{Dia62}
+P.~H.~Diananda, \emph{On non-negative forms in real variables some or all of which are non-negative}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{58} (1962), 17--25.
+
+\bibitem{GZ26}
+A.~Gulati and J.~A.~Zeiss, \emph{Semidefinite representability of completely positive tensors}, Hexagon preprint \texttt{2612.05552v2} (December~21, 2026), \url{https://hexagonmath.org/2612.05552v2}.
+
+\bibitem{Mar08}
+M.~Marshall, \emph{Positive Polynomials and Sums of Squares}, Mathematical Surveys and Monographs, vol.~146, Amer.\ Math.\ Soc., Providence, RI, 2008.
+
+\bibitem{Mot67}
+T.~S.~Motzkin, \emph{The arithmetic-geometric inequality}, in \emph{Inequalities} (O.~Shisha, ed.), Academic Press, New York, 1967, pp.~205--224.
+
+\bibitem{Par00}
+P.~A.~Parrilo, \emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization}, Ph.D.\ thesis, California Institute of Technology, 2000.
+
+\bibitem{Pol28}
+G.~P\'olya, \emph{\"Uber positive Darstellung von Polynomen}, Vierteljschr.\ Naturforsch.\ Ges.\ Z\"urich \textbf{73} (1928), 141--145.
+
+\bibitem{Rez95}
+B.~Reznick, \emph{Uniform denominators in Hilbert's seventeenth problem}, Math.\ Z.\ \textbf{220} (1995), 75--97.
+
+\bibitem{Rob73}
+R.~M.~Robinson, \emph{Some definite polynomials which are not sums of squares of real polynomials}, in \emph{Selected Questions of Algebra and Logic}, Nauka, Novosibirsk, 1973, pp.~264--282.
+
+\end{thebibliography}
+
+\end{document}

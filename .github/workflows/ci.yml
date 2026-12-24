@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "**"]
+  pull_request:
+
+jobs:
+  verify:
+    name: Zero-float exact rational verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify SHA-256 manifest
+        working-directory: verifier
+        run: sha256sum -c SHA256SUMS
+      - name: Run standalone zero-float N01 verifier + 9-mutant selftest
+        run: python -I -B -S verifier/verify_cop3_even_powers.py --selftest
