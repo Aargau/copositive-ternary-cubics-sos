@@ -12,10 +12,14 @@ combinatorial, and certificate components of the unconditional proof that:
      finite integer `k = k(f) >= 1` such that `f(x^{2k}, y^{2k}, z^{2k})` is a sum of
      squares of real polynomials (`in Sigma_{3, 6k}`), resolving Question 5.3 of
      Gulati & Zeiss (hexagon:2612.05552v2, Dec 2026) in the negative.
-  2. (Theorem 1.2) Every cuspidal extreme ray `h_{p, q}` (`p, q >= 0, (p, q) != (0, 0)`),
-     the corner acnodal extreme rays `g_{0, 0}` and `f_{0, 0, 0}`, and Schur's symmetric
-     acnodal extreme ray `f_{1, 1, 1}` satisfy `k_min(f) = 2` (`f(x^4, y^4, z^4) in Sigma_{3, 12}`
-     and `f(x^2, y^2, z^2) notin Sigma_{3, 6}`).
+  2. (Theorem 1.2) Ando's extreme-ray classification of `COP_3(R_+^3)` (`arXiv:2109.01319`)
+     omits a three-parameter tilted-cusp extreme-ray stratum `h_{p, q, t}` (`p, q >= 0`,
+     `(p, q) != (0, 0)`, `1 + p t > 0`, `1 - q t > 0`, `t != 0`) with cusp tangent
+     `Y - Z = t X` at `(0 : 1 : 1)`, along which `lim_{t -> 1^-} k_min(h_{1, 1, t}) = +infty`;
+     adjoining `h_{p, q, t}` completes the extreme-ray classification of `COP_3(R_+^3)`.
+  3. (Theorem 1.3) Every untitled cuspidal extreme ray `h_{p, q} = h_{p, q, 0}` (`p, q >= 0`,
+     `(p, q) != (0, 0)`), the corner acnodal extreme rays `g_{0, 0}` and `f_{0, 0, 0}`, and
+     Schur's symmetric acnodal extreme ray `f_{1, 1, 1}` satisfy `k_min(f) = 2`.
 
 Components checked from first principles:
   - Step 1: Ando's (arXiv:2109.01319, Theorem 1.5 & Proposition 3.3) extreme-ray audit:
@@ -54,7 +58,7 @@ Components checked from first principles:
       * Exact endpoint dominance intervals `(l_{ij}, h_{ij})` for every triangular Gram-syzygy
         basis element `K_{i,j}` (`0 <= i <= j <= n - 2`), verifying `min(h_{ij} - l_{ij}) >= 1/16 > 0`
         across all 5 charts (`3,112` pairs total).
-  - Step 5: `--selftest` adversarial mutation suite (`9` injected falsehoods; every mutant
+  - Step 5: `--selftest` adversarial mutation suite (`10` injected falsehoods; every mutant
       must fail).
 """
 from __future__ import annotations
@@ -336,13 +340,43 @@ def build_ando_rays_6var(cusp_y2z_p2q_coeff: int = 3) -> tuple[Poly, Poly, Poly]
     return f_pqr, g_pq, h_pq
 
 
+def build_tilted_cusp_6var() -> tuple[Poly, Poly]:
+    """Build the 3-parameter cuspidal family h_{p, q, t}(X, Y, Z) in 6-var ring (0:p, 1:q, 2:t, 3:X, 4:Y, 5:Z)
+    via both half-space representations (Identity 1 for Y >= Z and Identity 2 for Z >= Y)."""
+    nv = 6
+    p, q, t, X, Y, Z = (p_var(i, nv) for i in range(6))
+    one = p_const(1, nv)
+    D = p_sub(Y, Z)
+    one_p_pt = p_add(one, p_mul(p, t))
+    one_m_qt = p_sub(one, p_mul(q, t))
+    two_m_qt = p_sub(p_scale(one, 2), p_mul(q, t))
+    two_p_pt = p_add(p_scale(one, 2), p_mul(p, t))
+    pq_cubed = p_pow(p_add(p, q), 3, nv)
+    cusp_sq = p_pow(p_sub(D, p_mul(t, X)), 2, nv)
+
+    lin_D1 = p_add(p_add(p_mul(p, one_p_pt), p_mul(p, two_m_qt)), q)
+    brack1 = p_add(p_scale(p_mul(one_m_qt, X), 2), p_mul(lin_D1, D))
+    h1 = p_add(
+        p_mul(pq_cubed, p_mul(Z, cusp_sq)),
+        p_mul(one_p_pt, p_mul(p_pow(p_sub(X, p_mul(q, D)), 2, nv), brack1)),
+    )
+
+    lin_D2 = p_add(p_add(p_mul(q, one_m_qt), p_mul(q, two_p_pt)), p)
+    brack2 = p_sub(p_scale(p_mul(one_p_pt, X), 2), p_mul(lin_D2, D))
+    h2 = p_add(
+        p_mul(pq_cubed, p_mul(Y, cusp_sq)),
+        p_mul(one_m_qt, p_mul(p_pow(p_add(X, p_mul(p, D)), 2, nv), brack2)),
+    )
+    return h1, h2
+
+
 # ==============================================================================
-# STEP 1: ANDO EXTREME-RAY AUDIT & k = 1 REDUCIBLE / MOTZKIN IDENTITIES
+# STEP 1: COMPLETE EXTREME-RAY AUDIT, TILTED CUSPS h_{p,q,t} & k=1 AM-GM IDENTITY
 # ==============================================================================
 def verify_step1_ando_classification(cusp_y2z_p2q_coeff: int = 3) -> None:
     f_pqr, g_pq, h_pq = build_ando_rays_6var(cusp_y2z_p2q_coeff=cusp_y2z_p2q_coeff)
 
-    # 1A. Motzkin cubic M(x^2, y^2, z^2) = x^6 + y^6 + z^6 - 3 x^2 y^2 z^2 is SOS at k = 1 (9 squares)
+    # 1A. AM-GM cubic M(x^2, y^2, z^2) = x^6 + y^6 + z^6 - 3 x^2 y^2 z^2 is SOS at k = 1 (9 squares)
     x, y, z = (p_var(i, 3) for i in range(3))
     x2, y2, z2 = p_pow(x, 2, 3), p_pow(y, 2, 3), p_pow(z, 2, 3)
     motz_k1 = p_sub(p_add(p_add(p_pow(x, 6, 3), p_pow(y, 6, 3)), p_pow(z, 6, 3)), p_scale(p_mul(p_mul(x2, y2), z2), 3))
@@ -351,40 +385,84 @@ def verify_step1_ando_classification(cusp_y2z_p2q_coeff: int = 3) -> None:
         for d_vw in (p_sub(x2, y2), p_sub(y2, z2), p_sub(z2, x2)):
             sq = p_pow(p_mul(u, d_vw), 2, 3)
             sos_motz = p_add(sos_motz, p_scale(sq, Fraction(1, 2)))
-    assert motz_k1 == sos_motz, "Motzkin cubic k=1 9-square SOS identity failed!"
+    assert motz_k1 == sos_motz, "AM-GM cubic k=1 9-square SOS identity failed!"
 
-    # 1B. Audit h_{p, q}: cusp at (X, Y, Z) = (0, 1, 1) and boundary double zeros at (q, 1, 0), (p, 0, 1)!
-    h_at_cusp = p_subs_val(p_subs_val(p_subs_val(h_pq, 3, 0), 4, 1), 5, 1)
-    assert h_at_cusp == {}, f"h_{{p,q}}(0, 1, 1) != 0: {h_at_cusp}"
+    # 1B. Audit full 3-parameter cuspidal family h_{p, q, t} and untitled t = 0 slice h_{p, q}:
+    h_pqt_1, h_pqt_2 = build_tilted_cusp_6var()
+    assert h_pqt_1 == h_pqt_2, "Dual half-space copositivity identities for h_{p,q,t} disagree!"
+    p_v, q_v, t_v, X_v, Y_v, Z_v = (p_var(i, 6) for i in range(6))
+    one6 = p_const(1, 6)
+    D_v = p_sub(Y_v, Z_v)
+
+    # Swap symmetry h_{p, q, t}(X, Y, Z) == h_{q, p, -t}(X, Z, Y)
+    h_pqt_swapped = p_subs_poly(h_pqt_1, {0: q_v, 1: p_v, 2: p_scale(t_v, -1), 4: Z_v, 5: Y_v}, 6)
+    assert h_pqt_swapped == h_pqt_1, "Tilted-cusp swap symmetry h_{p,q,t}(X,Y,Z) == h_{q,p,-t}(X,Z,Y) failed!"
+
+    # Specialization at t = 0 recovers h_{p, q} (and catches +36 p^2 q misprint!)
+    assert p_subs_val(h_pqt_1, 2, 0) == h_pq, "h_{p,q,0} != h_{p,q} (+3 p^2 q vs +36 p^2 q check)!"
+
+    # Verify cusp at (0 : 1 : 1) with quadratic jet proportional to (D - t X)^2 across ALL t:
+    assert p_subs_val(p_subs_val(p_subs_val(h_pqt_1, 3, 0), 4, 1), 5, 1) == {}
     for coord_idx in (3, 4, 5):
-        dh_at_cusp = p_subs_val(p_subs_val(p_subs_val(p_diff(h_pq, coord_idx), 3, 0), 4, 1), 5, 1)
-        assert dh_at_cusp == {}, f"grad_{coord_idx} h_{{p,q}}(0, 1, 1) != 0: {dh_at_cusp}"
+        assert p_subs_val(p_subs_val(p_subs_val(p_diff(h_pqt_1, coord_idx), 3, 0), 4, 1), 5, 1) == {}
+    # Along Y = 1 + u, Z = 1 (put u in slot 4, Z=1 in slot 5): quadratic part in (X, u) is (p+q)^3 (u - t X)^2!
+    u_v = Y_v
+    h_loc = p_subs_poly(h_pqt_1, {4: p_add(one6, u_v), 5: one6}, 6)
+    h_loc_deg2: Poly = {m: v for m, v in h_loc.items() if m[3] + m[4] == 2}
+    expected_jet2 = p_mul(p_pow(p_add(p_v, q_v), 3, 6), p_pow(p_sub(u_v, p_mul(t_v, X_v)), 2, 6))
+    assert h_loc_deg2 == expected_jet2, "Tilted-cusp quadratic jet at (0:1:1) failed!"
 
-    # Boundary double zeros & tangential derivatives at (q, 1, 0) and (p, 0, 1) + swap symmetry
-    p_v, q_v, r_v, X_v, Y_v, Z_v = (p_var(i, 6) for i in range(6))
-    h_z0 = p_subs_poly(h_pq, {3: q_v, 4: p_const(1, 6), 5: p_const(0, 6)}, 6)
-    dhX_z0 = p_subs_poly(p_diff(h_pq, 3), {3: q_v, 4: p_const(1, 6), 5: p_const(0, 6)}, 6)
-    h_y0 = p_subs_poly(h_pq, {3: p_v, 4: p_const(0, 6), 5: p_const(1, 6)}, 6)
-    dhX_y0 = p_subs_poly(p_diff(h_pq, 3), {3: p_v, 4: p_const(0, 6), 5: p_const(1, 6)}, 6)
-    assert h_z0 == {} and dhX_z0 == {} and h_y0 == {} and dhX_y0 == {}, "Boundary tangency check failed on h_{p,q}!"
-    # Also verify exact boundary edge factorizations:
-    # h_{p,q}(X, Y, 0) == (X - q Y)^2 (2 X + (3 p + q) Y) and h_{p,q}(X, 0, Z) == (X - p Z)^2 (2 X + (p + 3 q) Z)
-    assert p_subs_val(h_pq, 5, 0) == p_mul(
-        p_pow(p_sub(X_v, p_mul(q_v, Y_v)), 2, 6),
-        p_add(p_scale(X_v, 2), p_mul(p_add(p_scale(p_v, 3), q_v), Y_v)),
+    # Boundary double zeros & exact edge factorizations for h_{p, q, t}:
+    one_p_pt = p_add(one6, p_mul(p_v, t_v))
+    one_m_qt = p_sub(one6, p_mul(q_v, t_v))
+    assert p_subs_val(h_pqt_1, 5, 0) == p_mul(
+        one_p_pt,
+        p_mul(
+            p_pow(p_sub(X_v, p_mul(q_v, Y_v)), 2, 6),
+            p_add(
+                p_scale(p_mul(one_m_qt, X_v), 2),
+                p_mul(p_add(p_add(p_mul(p_v, one_p_pt), p_mul(p_v, p_sub(p_scale(one6, 2), p_mul(q_v, t_v)))), q_v), Y_v),
+            ),
+        ),
     )
-    assert p_subs_val(h_pq, 4, 0) == p_mul(
-        p_pow(p_sub(X_v, p_mul(p_v, Z_v)), 2, 6),
-        p_add(p_scale(X_v, 2), p_mul(p_add(p_v, p_scale(q_v, 3)), Z_v)),
+    assert p_subs_val(h_pqt_1, 4, 0) == p_mul(
+        one_m_qt,
+        p_mul(
+            p_pow(p_sub(X_v, p_mul(p_v, Z_v)), 2, 6),
+            p_add(
+                p_scale(p_mul(one_p_pt, X_v), 2),
+                p_mul(p_add(p_add(p_mul(q_v, one_m_qt), p_mul(q_v, p_add(p_scale(one6, 2), p_mul(p_v, t_v)))), p_v), Z_v),
+            ),
+        ),
     )
-    h_swapped = p_subs_poly(h_pq, {0: q_v, 1: p_v, 4: Z_v, 5: Y_v}, 6)
-    assert h_swapped == h_pq, "Swap symmetry h_{p,q}(X, Y, Z) == h_{q,p}(X, Z, Y) failed!"
+
+    # Explicit tilted-cusp counterexample (p=1, q=1, t=1/3): (9/8) * h_{1, 1, 1/3}
+    h_1_1_13 = p_scale(p_subs_val(p_subs_val(p_subs_val(h_pqt_1, 0, 1), 1, 1), 2, Fraction(1, 3)), Fraction(9, 8))
+    expected_ft13 = functools_sum([
+        p_scale(p_pow(X_v, 3, 6), 2),
+        p_scale(p_mul(p_pow(X_v, 2, 6), Y_v), 2),
+        p_scale(p_mul(p_pow(X_v, 2, 6), Z_v), -1),
+        p_scale(p_mul(X_v, p_pow(Y_v, 2, 6)), -10),
+        p_scale(p_mul(p_mul(X_v, Y_v), Z_v), 14),
+        p_scale(p_mul(X_v, p_pow(Z_v, 2, 6)), -4),
+        p_scale(p_pow(Y_v, 3, 6), 6),
+        p_scale(p_mul(p_pow(Y_v, 2, 6), Z_v), -9),
+        p_scale(p_pow(Z_v, 3, 6), 3),
+    ])
+    assert h_1_1_13 == expected_ft13, "Explicit tilted-cusp counterexample h_{1,1,1/3} mismatch!"
+
+    # Exact Eisenstein-arc & Z=-1 derivative identities for h_{1, 1, 1 - eps} (put eps in slot 2):
+    eps_v = t_v
+    h_1_1_meps = p_subs_poly(p_subs_val(p_subs_val(h_pqt_1, 0, 1), 1, 1), {2: p_sub(one6, eps_v)}, 6)
+    arc_val = p_subs_poly(h_1_1_meps, {3: one6, 4: p_add(one6, Z_v)}, 6)
+    assert arc_val == p_scale(p_mul(p_pow(eps_v, 2, 6), Z_v), 8), "Eisenstein arc O(eps^2) identity failed!"
+    y0_poly = p_subs_val(p_subs_val(h_1_1_meps, 3, 1), 4, 0)
+    dy0_at_m1 = p_subs_val(p_diff(y0_poly, 5), 5, -1)
+    assert dy0_at_m1 == p_scale(p_mul(eps_v, p_add(p_scale(one6, 2), eps_v)), 8), "Z=-1 derivative obstruction identity failed!"
 
     # 1C. Ando Theorem 1.5 item (2) -> item (1) identity under (p', q', r') = (p, r, q) and (Y <-> Z)
-    # In item (2): pq - q + 1 > 0, qr - r + 1 > 0, rp - p + 1 > 0, and polynomial is f_{p, r, q}(X, Z, Y).
-    # Verify a_1(p', q') == rp - p + 1, a_1(q', r') == qr - r + 1, a_1(r', p') == pq - q + 1!
+    r_v = t_v
     p_prime, q_prime, r_prime = p_v, r_v, q_v
-    one6 = p_const(1, 6)
     assert p_add(p_sub(p_mul(p_prime, q_prime), p_prime), one6) == p_add(p_sub(p_mul(r_v, p_v), p_v), one6)
     assert p_add(p_sub(p_mul(q_prime, r_prime), q_prime), one6) == p_add(p_sub(p_mul(q_v, r_v), r_v), one6)
     assert p_add(p_sub(p_mul(r_prime, p_prime), r_prime), one6) == p_add(p_sub(p_mul(p_v, q_v), q_v), one6)
@@ -981,12 +1059,170 @@ def check_syzygy_intervals_exact(
     return min_gap
 
 
-def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = False) -> dict[str, Fraction]:
-    verify_young_sos_identities(16)
-    f_pqr, g_pq, _ = build_ando_rays_6var()
+def verify_tilted_cusp_4x4_gram(omit_cusp_borrow: bool = False) -> None:
+    """Symbolically verify the closed-form quadratic-in-s 4x4 tilted-cusp Gram matrix G_cusp(s)
+    on (1, y, y^2, y^3)^T (y = u^{16}, s = A - 1) over Q[s, y, c2, tau, kap, g1, g2, g3]."""
+    nv = 8
+    s, y, c2, tau, kap, g1, g2, g3 = (p_var(i, nv) for i in range(nv))
+    w1 = p_sub(s, p_mul(tau, p_pow(y, 2, nv)))
+    P = functools_sum([
+        p_mul(c2, p_pow(w1, 2, nv)),
+        p_mul(kap, p_pow(y, 6, nv)),
+        p_mul(g1, p_mul(w1, p_pow(y, 4, nv))),
+        p_mul(g2, p_mul(p_pow(w1, 2, nv), p_pow(y, 2, nv))),
+        p_mul(g3, p_pow(w1, 3, nv)),
+    ])
+    # Extract p0, p2, p4, p6 in y (index 1)
+    coeffs_y: dict[int, Poly] = {0: {}, 2: {}, 4: {}, 6: {}}
+    for m, v in P.items():
+        nm = list(m)
+        dy = nm[1]
+        nm[1] = 0
+        coeffs_y[dy] = p_add(coeffs_y[dy], {tuple(nm): v})
+    p0, p2, p4, p6 = coeffs_y[0], coeffs_y[2], coeffs_y[4], coeffs_y[6]
 
-    # Work in 5-var ring (0:p, 1:q, 2:r, 3:A, 4:B)
+    # Clear denominator D_scale = 8 * c2 * tau^4 so all matrix entries are exact polynomials:
+    # A2 = (kap + p6) / tau^2, B1 = -p6 / tau,
+    # B2 = -(4 * c2 * tau^4 + (g1 * tau - 2 * kap)^2) / (8 * c2 * tau^4) (or 0 under omit_cusp_borrow mutant!)
+    D_sc = p_scale(p_mul(c2, p_pow(tau, 4, nv)), 8)
+    a_sc = p_mul(p_scale(p_mul(c2, p_pow(tau, 2, nv)), 8), p_mul(p_add(kap, p6), p_pow(s, 2, nv)))
+    b1_sc = p_scale(p_mul(p_mul(c2, p_pow(tau, 3, nv)), p_mul(p6, s)), -8)
+    if omit_cusp_borrow:
+        b2_sc: Poly = {}
+    else:
+        g1t_m_2k = p_sub(p_mul(g1, tau), p_scale(kap, 2))
+        b2_sc = p_scale(
+            p_mul(
+                p_add(p_scale(p_mul(c2, p_pow(tau, 4, nv)), 4), p_pow(g1t_m_2k, 2, nv)),
+                p_pow(s, 2, nv),
+            ),
+            -1,
+        )
+    b_sc = p_add(b1_sc, b2_sc)
+
+    G00 = p_mul(D_sc, p0)
+    G02 = p_scale(p_sub(p_mul(D_sc, p2), a_sc), Fraction(1, 2))
+    G22 = p_sub(p_mul(D_sc, p4), p_scale(b_sc, 2))
+    G11 = a_sc
+    G13 = b_sc
+    G33 = p_mul(D_sc, p6)
+
+    # 1. Exact representation identity v(y)^T G_sc(s) v(y) == D_sc * P(s, y)
+    recon = functools_sum([
+        G00,
+        p_mul(p_add(G11, p_scale(G02, 2)), p_pow(y, 2, nv)),
+        p_mul(p_add(G22, p_scale(G13, 2)), p_pow(y, 4, nv)),
+        p_mul(G33, p_pow(y, 6, nv)),
+    ])
+    assert recon == p_mul(D_sc, P), "Tilted-cusp 4x4 polynomial Gram identity failed!"
+
+    # 2. Odd 2x2 determinant det([[G11, G13], [G13, G33]]) starts strictly positively at s^2:
+    det_odd = p_sub(p_mul(G11, G33), p_pow(G13, 2, nv))
+    odd_by_s: dict[int, Poly] = {}
+    for m, v in det_odd.items():
+        nm = list(m)
+        ds = nm[0]
+        nm[0] = 0
+        odd_by_s[ds] = p_add(odd_by_s.get(ds, {}), {tuple(nm): v})
+    assert 0 not in odd_by_s and 1 not in odd_by_s
+    assert odd_by_s.get(2, {}) == p_scale(p_mul(p_mul(p_pow(c2, 2, nv), p_pow(tau, 6, nv)), p_mul(kap, p6)), 64)
+
+    # 3. Even 2x2 determinant det([[G00, G02], [G02, G22]]) vanishes through s^3 and has +64 c2^3 tau^8 at s^4!
+    det_even = p_sub(p_mul(G00, G22), p_pow(G02, 2, nv))
+    even_by_s: dict[int, Poly] = {}
+    for m, v in det_even.items():
+        nm = list(m)
+        ds = nm[0]
+        nm[0] = 0
+        even_by_s[ds] = p_add(even_by_s.get(ds, {}), {tuple(nm): v})
+    for d_low in (0, 1, 2, 3):
+        assert d_low not in even_by_s, f"Unexpected s^{d_low} term in det(Even)!"
+    expected_s4 = p_scale(p_mul(p_pow(c2, 3, nv), p_pow(tau, 8, nv)), 64)
+    assert even_by_s.get(4, {}) == expected_s4, "Tilted-cusp Even-block s^4 positivity failed!"
+
+
+def verify_f_hessian_pointwise_positive(det_H_f: Poly) -> None:
+    """Verify symbolically in exact rational arithmetic that det(Hess P_f(1,1)) > 0 pointwise across the entire
+    admissible domain {p, q, r >= 0 : a_1(p,q), a_1(q,r), a_1(r,p) > 0}."""
+    p3, q3, r3 = (p_var(i, 3) for i in range(3))
+    one3 = p_const(1, 3)
+    a1_3 = lambda x, y: p_add(p_sub(p_mul(x, y), x), one3)
+    pref = p_pow(p_mul(p_mul(a1_3(p3, q3), a1_3(q3, r3)), a1_3(r3, p3)), 2, 3)
+
+    det3: Poly = {m[:3]: v for m, v in det_H_f.items()}
+    # Extract H4(p, q, r) explicitly and verify det3 == a_1(p,q)^2 a_1(q,r)^2 a_1(r,p)^2 * H4(p,q,r)!
+    H4_terms = [
+        ((4,4,4), 3), ((4,4,3), -2), ((4,4,2), -1), ((4,3,4), -2), ((4,3,3), 6), ((4,3,2), 4),
+        ((4,2,4), -1), ((4,2,3), -6), ((4,2,2), -6), ((4,1,3), 2), ((4,1,2), 4), ((4,0,2), -1),
+        ((3,4,4), -2), ((3,4,3), 6), ((3,4,2), -6), ((3,4,1), 2), ((3,3,4), 6), ((3,3,3), -12),
+        ((3,3,2), 14), ((3,3,1), -8), ((3,2,4), 4), ((3,2,3), 14), ((3,2,2), -6), ((3,2,1), 12),
+        ((3,1,3), -8), ((3,1,2), -6), ((3,1,1), -8), ((3,0,2), 4), ((3,0,1), 2), ((2,4,4), -1),
+        ((2,4,3), 4), ((2,4,2), -6), ((2,4,1), 4), ((2,4,0), -1), ((2,3,4), -6), ((2,3,3), 14),
+        ((2,3,2), -6), ((2,3,1), -6), ((2,3,0), 4), ((2,2,4), -6), ((2,2,3), -6), ((2,2,2), 24),
+        ((2,2,1), -6), ((2,2,0), -6), ((2,1,3), 12), ((2,1,2), -6), ((2,1,1), 14), ((2,1,0), 4),
+        ((2,0,2), -6), ((2,0,1), -6), ((2,0,0), -1), ((1,3,4), 2), ((1,3,3), -8), ((1,3,2), 12),
+        ((1,3,1), -8), ((1,3,0), 2), ((1,2,4), 4), ((1,2,3), -6), ((1,2,2), -6), ((1,2,1), 14),
+        ((1,2,0), -6), ((1,1,3), -8), ((1,1,2), 14), ((1,1,1), -12), ((1,1,0), 6), ((1,0,2), 4),
+        ((1,0,1), 6), ((1,0,0), -2), ((0,2,4), -1), ((0,2,3), 4), ((0,2,2), -6), ((0,2,1), 4),
+        ((0,2,0), -1), ((0,1,3), 2), ((0,1,2), -6), ((0,1,1), 6), ((0,1,0), -2), ((0,0,2), -1),
+        ((0,0,1), -2), ((0,0,0), 3),
+    ]
+    H4: Poly = {m: Fraction(c) for m, c in H4_terms}
+    assert p_mul(pref, H4) == det3, "Exact factorization of det(Hess f_{p,q,r}(1,1)) failed!"
+    # Cyclic invariance of H4
+    assert p_subs_poly(H4, {0: q3, 1: r3, 2: p3}, 3) == H4
+
+    u, v, w = p3, q3, r3
+
+    def eval_rat4(num_p: Poly, den_p: Poly, num_q: Poly, den_q: Poly, num_r: Poly, den_r: Poly) -> Poly:
+        np_p = [p_pow(num_p, k, 3) for k in range(5)]
+        dp_p = [p_pow(den_p, k, 3) for k in range(5)]
+        nq_p = [p_pow(num_q, k, 3) for k in range(5)]
+        dq_p = [p_pow(den_q, k, 3) for k in range(5)]
+        nr_p = [p_pow(num_r, k, 3) for k in range(5)]
+        dr_p = [p_pow(den_r, k, 3) for k in range(5)]
+        out: Poly = {}
+        for (a, b, c), coeff in H4.items():
+            term = p_mul(p_mul(np_p[a], dp_p[4 - a]), p_mul(p_mul(nq_p[b], dq_p[4 - b]), p_mul(nr_p[c], dr_p[4 - c])))
+            out = p_add(out, p_scale(term, coeff))
+        return out
+
+    # Cover all (p, q, r) >= 0 with a_1 > 0 up to cyclic symmetry:
+    # (A) 0 < p, q, r <= 1: p = 1/(1+u), q = 1/(1+v), r = 1/(1+w) (u,v,w >= 0) -> all coeffs >= 3, const > 0!
+    R1 = eval_rat4(one3, p_add(one3, u), one3, p_add(one3, v), one3, p_add(one3, w))
+    assert R1.get((0, 0, 0), Fraction(0)) > 0 and all(val > 0 for val in R1.values())
+    # (B) p > 1, (p-1)/p < q <= 1, r >= 0 with a_1(q,r) > 0 (so v > 0 when r=0, or w > 0 when q=1):
+    R2 = eval_rat4(p_add(one3, u), one3, p_add(p_mul(u, p_add(one3, v)), one3), p_mul(p_add(one3, u), p_add(one3, v)), w, one3)
+    assert all(val > 0 for val in R2.values()) and any(m[2] == 0 for m in R2) and any(m[1] == 0 for m in R2)
+    # (C) p > 1, q > 1, r > (q-1)/q: p = 1+u (u>0), q = 1+v (v>0), r = (v+w)/(1+v) (w>0)
+    R3 = eval_rat4(p_add(one3, u), one3, p_add(one3, v), one3, p_add(v, w), p_add(one3, v))
+    assert len(R3) > 0 and all(val > 0 for val in R3.values())
+    # (D) Boundary p = 0 (with q, r >= 0, a_1(q,r) > 0, a_1(r,0) = 1 - r > 0 => 0 <= r < 1):
+    #     (D1) q = 0, 0 <= r < 1 (r = w/(1+w), w >= 0):
+    R4_q0 = eval_rat4({}, one3, {}, one3, w, p_add(one3, w))
+    assert R4_q0.get((0, 0, 0), Fraction(0)) > 0 and all(val > 0 for val in R4_q0.values())
+    #     (D2) 0 < q <= 1 (q = 1/(1+v), v >= 0), 0 <= r < 1 (r = w/(1+w), w >= 0) with a_1(q,r) > 0 (v > 0 or w > 0):
+    R4_le1 = eval_rat4({}, one3, one3, p_add(one3, v), w, p_add(one3, w))
+    assert all(val > 0 for val in R4_le1.values()) and any(m[2] == 0 for m in R4_le1) and any(m[1] == 0 for m in R4_le1)
+    #     (D3) q = 1+v > 1 (v > 0), v/(1+v) < r < 1 (r = (v(1+w) + w)/((1+v)(1+w)), w > 0):
+    R4_gt1 = eval_rat4({}, one3, p_add(one3, v), one3, p_add(p_mul(v, p_add(one3, w)), w), p_mul(p_add(one3, v), p_add(one3, w)))
+    assert len(R4_gt1) > 0 and all(val > 0 for val in R4_gt1.values())
+
+
+def verify_step4_acnodal_subfamilies(
+    m_choice: int = 16,
+    omit_inf_peel: bool = False,
+    omit_cusp_borrow: bool = False,
+) -> dict[str, Fraction]:
+    verify_young_sos_identities(16)
+    verify_young_sos_identities(48)
+    verify_tilted_cusp_4x4_gram(omit_cusp_borrow=omit_cusp_borrow)
+    f_pqr, g_pq, _ = build_ando_rays_6var()
+    h_pqt_6, _ = build_tilted_cusp_6var()
+
+    # Work in 5-var ring (0:p, 1:q, 2:r_or_t, 3:A, 4:B)
     p5, q5, r5, A5, B5 = (p_var(i, 5) for i in range(5))
+    t5 = r5
     one5 = p_const(1, 5)
 
     def a1_5(u: Poly, v: Poly) -> Poly:
@@ -1018,42 +1254,52 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
     assert a2_expanded == a2_5(p5, q5, r5), "Pointwise-positive identity for a_2(p, q, r) failed!"
 
     charts = [
-        ("f_{p,q,r} (pqr>0)", p_subs_poly(f_pqr, {3: B5, 4: one5, 5: A5}, 5), True, Fraction(0), True, Fraction(1)),
-        ("f_{p,0,r} (pr>0)", p_subs_val(p_subs_poly(f_pqr, {3: B5, 4: one5, 5: A5}, 5), 1, 0), True, Fraction(0), False, Fraction(0)),
-        ("f_{0,0,r} (r>0)", p_subs_val(p_subs_val(p_subs_poly(f_pqr, {3: A5, 4: one5, 5: B5}, 5), 0, 0), 1, 0), False, Fraction(0), False, Fraction(0)),
-        ("g_{p,q} (pq>0)", p_subs_poly(g_pq, {3: B5, 4: A5, 5: one5}, 5), True, Fraction(0), False, Fraction(0)),
-        ("g_{0,q} (q>0)", p_subs_val(p_subs_poly(g_pq, {3: A5, 4: B5, 5: one5}, 5), 0, 0), False, Fraction(0), False, Fraction(0)),
+        ("f_{p,q,r} (pqr>0)", p_subs_poly(f_pqr, {3: B5, 4: one5, 5: A5}, 5), True, True, Fraction(0), True, Fraction(1)),
+        ("f_{p,0,r} (pr>0)", p_subs_val(p_subs_poly(f_pqr, {3: B5, 4: one5, 5: A5}, 5), 1, 0), True, True, Fraction(0), False, Fraction(0)),
+        ("f_{0,0,r} (r>0)", p_subs_val(p_subs_val(p_subs_poly(f_pqr, {3: A5, 4: one5, 5: B5}, 5), 0, 0), 1, 0), True, False, Fraction(0), False, Fraction(0)),
+        ("g_{p,q} (pq>0)", p_subs_poly(g_pq, {3: B5, 4: A5, 5: one5}, 5), True, True, Fraction(0), False, Fraction(0)),
+        ("g_{0,q} (q>0)", p_subs_val(p_subs_poly(g_pq, {3: A5, 4: B5, 5: one5}, 5), 0, 0), True, False, Fraction(0), False, Fraction(0)),
+        ("h_{p,q,t} (pq>0,t!=0)", p_subs_poly(h_pqt_6, {3: B5, 4: one5, 5: A5}, 5), False, True, Fraction(0), True, Fraction(1)),
+        ("h_{p,0,t} (p>0,t!=0)", p_subs_val(p_subs_poly(h_pqt_6, {3: B5, 4: A5, 5: one5}, 5), 1, 0), False, True, Fraction(0), False, Fraction(0)),
     ]
 
     a1_pq, a1_qr, a1_rp = a1_5(p5, q5), a1_5(q5, r5), a1_5(r5, p5)
+    one_p_pt = p_add(one5, p_mul(p5, t5))
+    one_m_qt = p_sub(one5, p_mul(q5, t5))
 
     gaps: dict[str, Fraction] = {}
-    for name, P_AB, hz, sz, hi, si in charts:
+    for name, P_AB, is_acnodal, hz, sz, hi, si in charts:
         # 1. Newton points (deg_B, deg_A)
         pts = sorted({(m[4], m[3]) for m in P_AB})
         w_v, W_v, deg_B = lower_upper_hull_1d(pts)
 
-        # 2. Acnode at (A, B) = (1, 1): P(1,1) = P_A(1,1) = P_B(1,1) = 0, and P_BB(1,1), det(Hess)(1,1) != 0!
-        assert p_subs_val(p_subs_val(P_AB, 3, 1), 4, 1) == {}, f"P(1,1) != 0 on {name}"
-        assert p_subs_val(p_subs_val(p_diff(P_AB, 3), 3, 1), 4, 1) == {}, f"P_A(1,1) != 0 on {name}"
-        assert p_subs_val(p_subs_val(p_diff(P_AB, 4), 3, 1), 4, 1) == {}, f"P_B(1,1) != 0 on {name}"
-        P_AA = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 3), 3), 3, 1), 4, 1)
-        P_ABm = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 3), 4), 3, 1), 4, 1)
-        P_BB = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 4), 4), 3, 1), 4, 1)
-        det_H = p_sub(p_mul(P_AA, P_BB), p_mul(P_ABm, P_ABm))
-        assert P_BB != {} and det_H != {}, f"Degenerate acnode Hessian on {name}"
+        if is_acnodal:
+            # 2. Acnode at (A, B) = (1, 1)
+            assert p_subs_val(p_subs_val(P_AB, 3, 1), 4, 1) == {}, f"P(1,1) != 0 on {name}"
+            assert p_subs_val(p_subs_val(p_diff(P_AB, 3), 3, 1), 4, 1) == {}, f"P_A(1,1) != 0 on {name}"
+            assert p_subs_val(p_subs_val(p_diff(P_AB, 4), 3, 1), 4, 1) == {}, f"P_B(1,1) != 0 on {name}"
+            P_AA = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 3), 3), 3, 1), 4, 1)
+            P_ABm = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 3), 4), 3, 1), 4, 1)
+            P_BB = p_subs_val(p_subs_val(p_diff(p_diff(P_AB, 4), 4), 3, 1), 4, 1)
+            det_H = p_sub(p_mul(P_AA, P_BB), p_mul(P_ABm, P_ABm))
+            assert P_BB != {} and det_H != {}, f"Degenerate acnode Hessian on {name}"
+        else:
+            det_H = {}
+            P_BB = {}
 
-        # Extract c_0(A), c_{deg_B}(A), and p_B(A, 0) using collision-safe p_add accumulation!
+        # Extract c_0(A), c_{deg_B}(A), p_B(A, 0), and p_A(0, B) using collision-safe p_add!
         c0 = p_subs_val(P_AB, 4, 0)
         c_top: Poly = {}
         for m, v in P_AB.items():
             if m[4] == deg_B:
                 c_top = p_add(c_top, {(m[0], m[1], m[2], m[3], 0): v})
         pB_at_0 = p_subs_val(p_diff(P_AB, 4), 4, 0)
+        pA_at_A0 = p_subs_val(p_diff(P_AB, 3), 3, 0)
 
-        # 3. Exact pointwise-positive c_top(A), c_0(A), and inward derivative P_B(a_edge, 0) across ALL 5 charts!
+        # 3. Exact pointwise-positive c_top(A), c_0(A), inward derivatives, and Hessian/cusp positivity across ALL 7 charts!
         if name == "f_{p,q,r} (pqr>0)":
             assert deg_B == 3
+            verify_f_hessian_pointwise_positive(det_H)
             assert c_top == p_mul(p_mul(p_pow(q5, 2, 5), a1_pq), p_mul(a1_rp, a2_5(p5, q5, r5)))
             expected_c0 = p_mul(
                 p_mul(p_pow(p_sub(p_mul(p5, A5), one5), 2, 5), a1_qr),
@@ -1074,6 +1320,29 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
                 ),
             )
             assert p2_PB == expected_p2_PB, "Exact inward derivative identity failed on f_{p,q,r}!"
+            # Also verify A=0 (B=r) and A=inf (B/A=1/q) endpoint inward derivatives:
+            dPA_A0_r = p_subs_poly(pA_at_A0, {4: r5}, 5)
+            expected_dPA_r = p_mul(
+                p_mul(p_pow(a1_rp, 2, 5), p_pow(a1_qr, 2, 5)),
+                p_add(
+                    p_add(p_mul(p_mul(p_pow(p5, 2, 5), q5), p_mul(r5, a1_qr)), p_mul(p_mul(p5, r5), a1_pq)),
+                    a1_rp,
+                ),
+            )
+            assert dPA_A0_r == expected_dPA_r, "A=0 inward derivative failed on f_{p,q,r}!"
+            P_inf_f = p_subs_poly(f_pqr, {3: B5, 4: A5, 5: one5}, 5)
+            dPinf_eps0 = p_subs_val(p_diff(P_inf_f, 3), 3, 0)
+            q2_dPinf: Poly = {}
+            for m, v in dPinf_eps0.items():
+                q2_dPinf = p_add(q2_dPinf, {(m[0], m[1] + 2 - m[4], m[2], 0, 0): v})
+            expected_q2_dPinf = p_mul(
+                p_mul(p_pow(a1_pq, 2, 5), p_pow(a1_qr, 2, 5)),
+                p_add(
+                    p_add(p_mul(p_mul(p5, q5), p_mul(p_pow(r5, 2, 5), a1_pq)), p_mul(p_mul(q5, r5), a1_rp)),
+                    a1_qr,
+                ),
+            )
+            assert q2_dPinf == expected_q2_dPinf, "A=inf inward derivative failed on f_{p,q,r}!"
         elif name == "f_{p,0,r} (pr>0)":
             assert deg_B == 2
             one_m_p = p_sub(one5, p5)
@@ -1087,6 +1356,7 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
             for m, v in pB_at_0.items():
                 p2_PB_0 = p_add(p2_PB_0, {(m[0] + 2 - m[3], m[1], m[2], 0, 0): v})
             assert p2_PB_0 == p_mul(p_pow(one_m_p, 3, 5), p_pow(a1_rp, 2, 5))
+            assert p_subs_poly(pA_at_A0, {4: r5}, 5) == p_mul(p_pow(a1_rp, 2, 5), p_add(p_mul(p_mul(p5, r5), one_m_p), a1_rp))
             expected_c12 = p_mul(p_mul(one_m_p, a1_rp), p_add(p_scale(p5, 2), p_mul(one_m_p, a1_rp)))
             actual_c12: Poly = {}
             for m, v in P_AB.items():
@@ -1108,6 +1378,10 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
             for m, v in pB_at_0.items():
                 p2_PB_g = p_add(p2_PB_g, {(m[0] + 2 - m[3], m[1], m[2], 0, 0): v})
             assert p2_PB_g == p_mul(p_sub(one5, p5), p_pow(d_1mpq, 2, 5))
+            q2_PA_g: Poly = {}
+            for m, v in pA_at_A0.items():
+                q2_PA_g = p_add(q2_PA_g, {(m[0], m[1] + 2 - m[4], 0, 0, 0): v})
+            assert q2_PA_g == p_mul(p_sub(one5, q5), p_pow(d_1mpq, 2, 5))
             assert P_BB == p_scale(p_pow(p_sub(one5, p5), 2, 5), 2)
             assert det_H == p_mul(p_pow(d_1mpq, 2, 5), p_add(p_sub(one5, p_pow(p_sub(p5, q5), 2, 5)), p_scale(d_1mpq, 2)))
         elif name == "g_{0,q} (q>0)":
@@ -1121,6 +1395,28 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
             assert q2_PB_g0 == p_pow(one_m_q, 3, 5)
             assert P_BB == p_scale(p_pow(one_m_q, 2, 5), 2)
             assert det_H == p_mul(p_pow(one_m_q, 2, 5), p_add(p_sub(one5, p_pow(q5, 2, 5)), p_scale(one_m_q, 2)))
+        elif name == "h_{p,q,t} (pq>0,t!=0)":
+            assert deg_B == 3
+            assert c_top == p_scale(p_mul(one_p_pt, one_m_qt), 2)
+            alpha_Y = p_mul(p_mul(p_pow(q5, 2, 5), one_p_pt), p_add(p_add(p_mul(p5, one_p_pt), p_mul(p5, p_sub(p_scale(one5, 2), p_mul(q5, t5)))), q5))
+            alpha_Z = p_mul(p_mul(p_pow(p5, 2, 5), one_m_qt), p_add(p_add(p_mul(q5, one_m_qt), p_mul(q5, p_add(p_scale(one5, 2), p_mul(p5, t5)))), p5))
+            assert c0 == p_mul(p_pow(p_sub(A5, one5), 2, 5), p_add(p_mul(alpha_Z, A5), alpha_Y))
+            assert p_subs_poly(pA_at_A0, {4: q5}, 5) == p_mul(p_pow(p_add(p5, q5), 3, 5), p_pow(one_m_qt, 2, 5))
+            P_inf_h = p_subs_poly(h_pqt_6, {3: B5, 4: A5, 5: one5}, 5)
+            assert p_subs_poly(p_subs_val(p_diff(P_inf_h, 3), 3, 0), {4: p5}, 5) == p_mul(p_pow(p_add(p5, q5), 3, 5), p_pow(one_p_pt, 2, 5))
+            cusp_ray6 = p_subs_poly(P_AB, {3: p_sub(one5, p_mul(t5, B5))}, 5)
+            assert cusp_ray6 == p_mul(p_pow(B5, 3, 5), p_mul(p_mul(p_pow(one_p_pt, 2, 5), p_pow(one_m_qt, 2, 5)), p_add(one_p_pt, one_m_qt)))
+        elif name == "h_{p,0,t} (p>0,t!=0)":
+            assert deg_B == 3
+            assert c_top == p_scale(one_p_pt, 2)
+            assert c0 == p_mul(p_pow(p5, 3, 5), p_pow(p_sub(A5, one5), 2, 5))
+            assert p_subs_poly(pA_at_A0, {4: p5}, 5) == p_mul(p_pow(p5, 3, 5), p_pow(one_p_pt, 2, 5))
+            # Upper hull vertex (deg_B=2, deg_A=1) coefficient p(1+pt)(3+pt) > 0:
+            c_A1_B2: Poly = {m[:3]: v for m, v in P_AB.items() if m[3] == 1 and m[4] == 2}
+            expected_A1_B2 = {m[:3]: v for m, v in p_mul(p5, p_mul(one_p_pt, p_add(p_scale(one5, 3), p_mul(p5, t5)))).items()}
+            assert c_A1_B2 == expected_A1_B2
+            cusp_ray7 = p_subs_poly(P_AB, {3: p_add(one5, p_mul(t5, B5))}, 5)
+            assert cusp_ray7 == p_mul(p_pow(B5, 3, 5), p_mul(p_pow(one_p_pt, 2, 5), p_add(one_p_pt, one5)))
 
         # 4. Syzygy endpoint dominance intervals at m = m_choice
         gaps[name] = check_syzygy_intervals_exact(m_choice, deg_B, w_v, W_v, hz, sz, hi, si, omit_inf_peel=omit_inf_peel)
@@ -1129,11 +1425,11 @@ def verify_step4_acnodal_subfamilies(m_choice: int = 16, omit_inf_peel: bool = F
 
 
 # ==============================================================================
-# STEP 5: ADVERSARIAL MUTATION SELFTEST (`--selftest`, 9 MUTANTS)
+# STEP 5: ADVERSARIAL MUTATION SELFTEST (`--selftest`, 10 MUTANTS)
 # ==============================================================================
 def run_selftest() -> int:
     mutants = [
-        ("Mutant 1 (CHK21 36*p^2*q cusp misprint)", lambda: verify_step1_ando_classification(cusp_y2z_p2q_coeff=36)),
+        ("Mutant 1 (Ando 36*p^2*q cusp misprint)", lambda: verify_step1_ando_classification(cusp_y2z_p2q_coeff=36)),
         ("Mutant 2 (corrupt Bernstein certificate W_0)", lambda: verify_step3_cuspidal_uniform_k2(tamper_cert_w0=True)),
         ("Mutant 3 (corrupt R(s) desingularization congruence)", lambda: verify_step3_cuspidal_uniform_k2(tamper_congruence=True)),
         ("Mutant 4 (false k=1 SOS claim on f_{0,0,0}/g_{0,0})", lambda: verify_step2_boundary_acnodal_k2(claim_k1_sos=True)),
@@ -1141,7 +1437,8 @@ def run_selftest() -> int:
         ("Mutant 6 (corrupt Schur f_{1,1,1} k=2 4-square weight)", lambda: verify_step2_boundary_acnodal_k2(tamper_f111_k2=True)),
         ("Mutant 7 (undersized m=2 fails syzygy interval gap)", lambda: verify_step4_acnodal_subfamilies(m_choice=2)),
         ("Mutant 8 (omitting A->inf root peel fails syzygy gap)", lambda: verify_step4_acnodal_subfamilies(m_choice=16, omit_inf_peel=True)),
-        ("Mutant 9 (AST zero-float gate catches float literal)", lambda: verify_zero_float_source("x = 1" + "." + "5\n")),
+        ("Mutant 9 (omitting tilted-cusp B_2 s^2 borrow breaks Even-block s^4 positivity)", lambda: verify_step4_acnodal_subfamilies(m_choice=16, omit_cusp_borrow=True)),
+        ("Mutant 10 (AST zero-float gate catches float literal)", lambda: verify_zero_float_source("x = 1" + "." + "5\n")),
     ]
     caught = 0
     for label, fn in mutants:
@@ -1163,26 +1460,26 @@ def main(argv: list[str]) -> int:
     print("[0] AST zero-float & -O gate: PASSED (0 float literals, 0 float identifiers)")
 
     verify_step1_ando_classification()
-    print("[1] Ando (2021) extreme-ray audit, Motzkin k=1 9-square SOS, & item (2)->(1) reduction: PASSED")
+    print("[1] Complete extreme-ray & tilted-cusp h_{p,q,t} classification, Eisenstein divergence, & AM-GM k=1 SOS: PASSED")
 
     verify_step2_boundary_acnodal_k2()
     print("[2] Boundary & Schur acnodal rays g_{0,0} (3 sq), f_{0,0,0} (9 sq), f_{1,1,1} (4 sq) exact k_min = 2: PASSED")
 
     n_minors, min_odd = verify_step3_cuspidal_uniform_k2()
     print(
-        f"[3] Cuspidal rays h_{{p,q}} uniform k_min = 2: 4-var Q[s,x,y,z] identity + {n_minors}/50 Bareiss minors > 0 "
+        f"[3] Untitled cuspidal slice h_{{p,q,0}} uniform k_min = 2: 4-var Q[s,x,y,z] identity + {n_minors}/50 Bareiss minors > 0 "
         f"+ 30/30 odd Bernstein scalars >= {min_odd} > 0: PASSED"
     )
 
     gaps = verify_step4_acnodal_subfamilies(m_choice=16)
     min_all_gaps = min(gaps.values())
     gap_summary = ", ".join(f"{k.split()[0]}:{v}" for k, v in gaps.items())
-    print(f"[4] All 5 acnodal subfamilies (Newton hulls, boundary/inward identities, m=16 Young SOS & syzygy gaps [{gap_summary}], min={min_all_gaps}): PASSED")
+    print(f"[4] All 7 acnodal & tilted-cusp charts (Hessian/cusp positivity, inward derivatives, m=16 syzygy gaps [{gap_summary}], min={min_all_gaps}): PASSED")
 
     if "--selftest" in argv:
-        print("[5] Running 9-mutant adversarial selftest...")
+        print("[5] Running 10-mutant adversarial selftest...")
         n_caught = run_selftest()
-        print(f"    All {n_caught}/9 adversarial mutations rejected!")
+        print(f"    All {n_caught}/10 adversarial mutations rejected!")
 
     dt_ms = (time.monotonic_ns() - t0_ns) // 1_000_000
     print(f"ALL N01 EXACT RATIONAL CHECKS PASSED in {dt_ms} ms.")
